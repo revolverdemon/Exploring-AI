@@ -1,17 +1,26 @@
 import express from 'express';
 import pg from 'pg';
 import { randomInt } from 'node:crypto';
+import { setTimeout as wacht } from 'node:timers/promises';
 
 const { DATABASE_URL, MISTRAL_API_KEY, PORT = 3000 } = process.env;
 if (!DATABASE_URL) throw new Error('Stel DATABASE_URL in (Supabase > Connect > Session pooler).');
 
+// Haal de tekst van Supabase uit elkaar, zodat blokhaken, spaties en leestekens bij het wachtwoord geen kwaad kunnen.
+const [, user, ruw, host, port, database] =
+  DATABASE_URL.trim().match(/^postgres(?:ql)?:\/\/([^:]+):(.*)@([^:/@]+)(?::(\d+))?\/([^?]+)/) ?? [];
+if (!host) throw new Error('DATABASE_URL klopt niet. Kopieer de tekst opnieuw uit Supabase > Connect > Session pooler.');
+const schoon = ruw.trim().replace(/^\[(.*)\]$/, '$1').trim();
+const password = /%[0-9a-f]{2}/i.test(schoon) ? decodeURIComponent(schoon) : schoon;
+if (/^your-password$/i.test(password)) throw new Error('Vervang [YOUR-PASSWORD] in DATABASE_URL door je databasewachtwoord.');
+
 const db = new pg.Pool({
-  connectionString: DATABASE_URL,
-  ssl: /@(localhost|127\.0\.0\.1)/.test(DATABASE_URL) ? false : { rejectUnauthorized: false },
+  user, password, host, port: port ?? 5432, database,
+  ssl: host === 'localhost' ? false : { rejectUnauthorized: false },
 });
 db.on('error', (e) => console.error('Database:', e.message));
 
-await db.query(`
+const TABELLEN = `
   create table if not exists pakketten (
     id serial primary key,
     winkel text not null, plaats text not null,
@@ -29,7 +38,17 @@ await db.query(`
   );
   alter table pakketten enable row level security;
   alter table reserveringen enable row level security;
-`);
+`;
+
+// Supabase kan een nieuw wachtwoord nog enkele minuten weigeren. Probeer het daarom een paar keer.
+for (let poging = 1; ; poging++) {
+  try { await db.query(TABELLEN); break; } catch (e) {
+    console.error(`Database, poging ${poging} van 8: ${e.message}`);
+    if (e.code === '28P01') console.error(`Gebruiker ${user}, wachtwoord van ${password.length} tekens. Net gewijzigd? Wacht dan even.`);
+    if (poging === 8) process.exit(1);
+    await wacht(30_000);
+  }
+}
 
 // Wat de klant mag zien. Het recept verraadt de inhoud en staat er daarom niet bij.
 const OPENBAAR = `p.id, p.winkel, p.plaats, p.titel, p.omschrijving, p.categorie, p.allergenen, p.prijs,
