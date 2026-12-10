@@ -1,0 +1,95 @@
+// Regels voor een pakket. De server controleert hiermee alles wat de AI of het bedrijf invult.
+import { ALLERGENEN, MAX_TITEL, MAX_WOORDEN } from './constanten';
+import { Melding } from './melding';
+import { vandaag } from './tijd';
+
+export type Product = { naam: string; aantal: number };
+export type Invoer = {
+  producten: Product[]; prijs: number; aantal: number;
+  isEten: boolean; allergenen: string[]; houdbaarTot: string;
+};
+export type Voorbeeld = { titel: string; verhaal: string; inhoud: Product[] }; // inhoud: per pakket
+
+const heel = (n: unknown, min: number, max: number): n is number => Number.isInteger(n) && (n as number) >= min && (n as number) <= max;
+
+export function controleerPrijs(prijs: number) {
+  if (!(prijs >= 0.5 && prijs <= 1000)) throw new Melding('Vul een prijs in tussen € 0,50 en € 1.000.');
+  return Math.round(prijs * 100) / 100;
+}
+
+export function controleerEten(isEten: boolean, allergenen: string[], houdbaarTot: string) {
+  if (!isEten) return { allergenen: null, houdbaarTot: null };
+  const geldig = ALLERGENEN.filter((a) => allergenen.includes(a));
+  if (!geldig.length && !allergenen.includes('Geen')) throw new Melding('Kies de allergenen, of kies "Geen allergenen".');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(houdbaarTot) || Number.isNaN(Date.parse(houdbaarTot))) throw new Melding('Vul de houdbaarheidsdatum in.');
+  if (houdbaarTot < vandaag()) throw new Melding('De houdbaarheidsdatum is voorbij. Dit eten mag je niet meer aanbieden.');
+  return { allergenen: geldig.join(', ') || 'Geen', houdbaarTot };
+}
+
+// Maakt de voorraad netjes en geeft per product hoeveel er maximaal in één pakket past.
+export function controleerVoorraad(producten: Product[], aantal: number) {
+  if (!heel(aantal, 1, 500)) throw new Melding('Kies hoeveel pakketten je wilt maken (1 tot 500).');
+  const samen = new Map<string, Product>();
+  for (const p of producten) {
+    const naam = String(p.naam ?? '').trim().replace(/\s+/g, ' ').slice(0, 60);
+    if (!naam) continue;
+    if (!heel(p.aantal, 1, 9999)) throw new Melding(`Vul een aantal in bij "${naam}".`);
+    const oud = samen.get(naam.toLowerCase());
+    if (oud) oud.aantal += p.aantal; else samen.set(naam.toLowerCase(), { naam, aantal: p.aantal });
+  }
+  if (!samen.size) throw new Melding('Voeg minstens één product toe.');
+  if (samen.size > 50) throw new Melding('Gebruik maximaal 50 verschillende producten.');
+  const voorraad = [...samen.values()].map((p) => ({ ...p, max: Math.floor(p.aantal / aantal) }));
+  if (!voorraad.some((p) => p.max > 0)) {
+    throw new Melding(`Je voorraad is te klein voor ${aantal} gelijke pakketten. Kies minder pakketten of voeg producten toe.`);
+  }
+  return voorraad;
+}
+
+export const telWoorden = (tekst: string) => tekst.trim().split(/\s+/).filter(Boolean).length;
+
+export function controleerTekst(titel: string, verhaal: string, producten: Product[]) {
+  const t = String(titel ?? '').trim(), v = String(verhaal ?? '').trim();
+  if (!t || t.length > MAX_TITEL) throw new Melding(`Geef een titel van maximaal ${MAX_TITEL} tekens.`);
+  if (!v) throw new Melding('Schrijf een kort verhaal.');
+  const woorden = telWoorden(v);
+  if (woorden > MAX_WOORDEN) throw new Melding(`Het verhaal heeft ${woorden} woorden. Maximaal ${MAX_WOORDEN} mag.`);
+  const verklapt = verklapteWoorden(`${t} ${v}`, producten);
+  if (verklapt.length) throw new Melding(`De tekst verklapt wat erin zit: "${verklapt.join('", "')}". Kies een ander woord.`);
+  return { titel: t, verhaal: v };
+}
+
+export function controleerInhoud(inhoud: Product[], voorraad: ReturnType<typeof controleerVoorraad>): Product[] {
+  const uit: Product[] = [];
+  for (const { naam, aantal } of inhoud) {
+    if (aantal === 0) continue;
+    const p = voorraad.find((x) => x.naam === naam);
+    if (!p || uit.some((x) => x.naam === naam)) throw new Melding(`"${naam}" staat niet in je voorraad.`);
+    if (!heel(aantal, 1, p.max)) throw new Melding(`Van "${naam}" kunnen er maximaal ${p.max} in één pakket.`);
+    uit.push({ naam, aantal });
+  }
+  if (!uit.length) throw new Melding('Stop minstens één product in het pakket.');
+  return uit;
+}
+
+// Woorden die in een productnaam kunnen staan zonder iets te verklappen.
+const GEWOON = new Set(('met van voor uit een het bij per zonder vers verse groot grote klein kleine mini maxi oud oude nieuw nieuwe '
+  + 'stuk stuks pak pakje zak zakje doos doosje fles flesje bos bosje portie paar set gram kilo liter rest restje diverse mooi mooie warm warme lekker lekkere '
+  + 'kan kun kunt wil dat die wat dag jou jouw jij zij hij wij ons hun haal maak geef alle iets niet wel ook nog naar over onder dan als aan uur genoten').split(' '));
+
+// Elk woord krijgt ook zijn kortere vormen: "broden", "broodjes" en "brood" hebben dan allemaal "brod" gemeen.
+function vormen(woord: string) {
+  const kaal = woord.replace(/(.)\1+/g, '$1');
+  return [kaal, ...[/tjes?$/, /jes?$/, /(en|s|e)$/].map((einde) => kaal.replace(einde, ''))].filter((v) => v.length >= 3 || v === kaal);
+}
+const woordenVan = (tekst: string) => tekst.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().match(/\p{L}{3,}/gu) ?? [];
+
+export function geheimeWoorden(producten: Product[]) {
+  return [...new Set(producten.flatMap((p) => woordenVan(p.naam)).filter((w) => !GEWOON.has(w)))];
+}
+export function verklapteWoorden(tekst: string, producten: Product[]) {
+  const geheim = geheimeWoorden(producten).flatMap(vormen);
+  return [...new Set(woordenVan(tekst).filter((w) => !GEWOON.has(w) && vormen(w).some((v) =>
+    // Ook samengestelde woorden: "broodjes" verklapt "volkorenbrood", en "ontbijtbrood" verklapt "brood".
+    geheim.some((g) => v === g || (v.length >= 3 && g.endsWith(v)) || (g.length >= 4 && v.endsWith(g))))))];
+}
