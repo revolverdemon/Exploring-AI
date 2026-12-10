@@ -1,5 +1,5 @@
 {
-  "name": "verrassingspakket",
+  "name": "exploring-ai",
   "private": true,
   "type": "module",
   "scripts": { "start": "node server.js" },
