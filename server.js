@@ -12,7 +12,7 @@ const [, user, ruw, host, port, database] =
 if (!host) throw new Error('DATABASE_URL klopt niet. Kopieer de tekst opnieuw uit Supabase > Connect > Session pooler.');
 const schoon = ruw.trim().replace(/^\[(.*)\]$/, '$1').trim();
 const password = /%[0-9a-f]{2}/i.test(schoon) ? decodeURIComponent(schoon) : schoon;
-if (/^your-password$/i.test(password)) throw new Error('Vervang [YOUR-PASSWORD] in DATABASE_URL door je databasewachtwoord.');
+if (/^your-.*password$/i.test(password)) throw new Error(`Vervang [${password}] in DATABASE_URL door je eigen databasewachtwoord.`);
 
 const db = new pg.Pool({
   user, password, host, port: port ?? 5432, database,
