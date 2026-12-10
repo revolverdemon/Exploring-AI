@@ -1,9 +1,6 @@
 export const SITE_NAAM = 'Verrassingspakket';
 
-export const STEDEN = [
-  'Almere', 'Amersfoort', 'Amsterdam', 'Arnhem', 'Breda', 'Den Haag', 'Eindhoven', 'Groningen',
-  'Haarlem', 'Leiden', 'Maastricht', 'Nijmegen', 'Rotterdam', 'Tilburg', 'Utrecht', 'Zwolle',
-];
+export const STEDEN = ['Amsterdam', 'Den Haag', 'Utrecht'];
 
 export const CATEGORIEEN = [
   'Eten en drinken', 'Huis en keuken', 'Bloemen en planten', 'Mode', 'Verzorging', 'Vrije tijd', 'Overig',

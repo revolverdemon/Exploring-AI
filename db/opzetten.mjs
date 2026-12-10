@@ -32,11 +32,13 @@ if (!MISTRAL_API_KEY) console.warn('LET OP: MISTRAL_API_KEY ontbreekt. De AI-bot
 
 async function zetVoorbeelddataKlaar() {
   for (const b of voorbeeldbedrijven) {
+    // Bestaat het voorbeeldbedrijf al, dan krijgt het alleen de stad en categorie uit dit bestand.
     const { rows: [nieuw] } = await db.query(
       `insert into bedrijven (voorbeeld, naam, uitleg, stad, adres, categorie) values ($1,$2,$3,$4,$5,$6)
-       on conflict (voorbeeld) do nothing returning id`,
+       on conflict (voorbeeld) do update set stad = excluded.stad, categorie = excluded.categorie
+       returning id, xmax = 0 as nieuw`,
       [b.voorbeeld, b.naam, b.uitleg, b.stad, b.adres, b.categorie]);
-    if (!nieuw) continue;
+    if (!nieuw.nieuw) continue;
     for (const [begin, eind] of b.tijden) {
       await db.query(
         `insert into tijdsloten (bedrijf_id, dag, begintijd, eindtijd, max_bestellingen)

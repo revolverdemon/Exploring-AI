@@ -27,7 +27,7 @@ export const voorbeeldbedrijven = [
     ],
   },
   {
-    voorbeeld: 'restaurant', naam: 'Eethuis De Warme Pan', stad: 'Haarlem', adres: 'Voorbeeldlaan 27', categorie: 'Eten en drinken',
+    voorbeeld: 'restaurant', naam: 'Eethuis De Warme Pan', stad: 'Den Haag', adres: 'Voorbeeldlaan 27', categorie: 'Eten en drinken',
     uitleg: 'Gewoon goed eten uit een open keuken.', tijden: [['20:30', '21:30']],
     pakketten: [
       { titel: 'Avond vrij', prijs: 7.5, aantal: 5, allergenen: 'Gluten, Melk, Selderij',
@@ -39,7 +39,7 @@ export const voorbeeldbedrijven = [
     ],
   },
   {
-    voorbeeld: 'boeken', naam: 'Boekwinkel Ezelsoor', stad: 'Haarlem', adres: 'Voorbeeldsteeg 8', categorie: 'Vrije tijd',
+    voorbeeld: 'boeken', naam: 'Boekwinkel Ezelsoor', stad: 'Den Haag', adres: 'Voorbeeldsteeg 8', categorie: 'Vrije tijd',
     uitleg: 'Nieuwe en vergeten titels voor groot en klein.', tijden: [['16:00', '17:30']],
     pakketten: [
       { titel: 'Regenachtige zondag', prijs: 10, aantal: 4,
@@ -84,7 +84,7 @@ export const voorbeeldbedrijven = [
     ],
   },
   {
-    voorbeeld: 'messen', naam: 'Kookwinkel De Snijplank', stad: 'Haarlem', adres: 'Voorbeeldmarkt 15', categorie: 'Huis en keuken',
+    voorbeeld: 'messen', naam: 'Kookwinkel De Snijplank', stad: 'Den Haag', adres: 'Voorbeeldmarkt 15', categorie: 'Huis en keuken',
     uitleg: 'Alles voor de thuiskok, van pan tot pollepel.', tijden: [['16:00', '17:00']],
     pakketten: [
       { titel: 'Voor de thuiskok', prijs: 19.95, aantal: 3,
