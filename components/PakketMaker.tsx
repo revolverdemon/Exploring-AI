@@ -17,7 +17,7 @@ export function PakketMaker({ bedrijf, categorie, altijdEten, vanaf }: { bedrijf
   const [rijen, zetRijen] = useState<Rij[]>([{ id: 0, naam: '', aantal: 1 }]);
   const [prijs, zetPrijs] = useState('');
   const [aantal, zetAantal] = useState(3);
-  const [isEten, zetIsEten] = useState(altijdEten || categorie === 'Supermarkt');
+  const [isEten, zetIsEten] = useState(altijdEten);
   const [eten, zetEten] = useState({ allergenen: [] as string[], houdbaarTot: '' });
   const [voorbeeld, zetVoorbeeld] = useState<Voorbeeld>();
   const [bewerken, zetBewerken] = useState(false);

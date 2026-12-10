@@ -70,6 +70,15 @@ create index if not exists bestellingen_per_gebruiker on bestellingen (gebruiker
 create index if not exists bestellingen_per_bedrijf on bestellingen (bedrijf_id);
 create index if not exists bestellingen_per_tijdslot on bestellingen (tijdslot_id, ophaaldatum);
 
+-- Bedrijven van voor de bredere categorieën krijgen hun nieuwe categorie.
+update bedrijven set categorie = case
+    when categorie in ('Bakkerij', 'Supermarkt', 'Restaurant', 'Café', 'Groente en fruit') then 'Eten en drinken'
+    when categorie = 'Kleding' then 'Mode'
+    when categorie = 'Drogisterij' then 'Verzorging'
+    when categorie = 'Boeken en speelgoed' then 'Vrije tijd'
+  end
+  where categorie in ('Bakkerij', 'Supermarkt', 'Restaurant', 'Café', 'Groente en fruit', 'Kleding', 'Drogisterij', 'Boeken en speelgoed');
+
 -- De eerstvolgende datum van een wekelijks tijdslot (vandaag telt mee tot de eindtijd).
 create or replace function volgende_datum(dag int, eindtijd time) returns date language sql stable as $$
   select case

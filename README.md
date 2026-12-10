@@ -33,7 +33,7 @@ Bij elke start maakt de site zelf de tabellen en de voorbeelddata aan. De logs m
 Bestaan alleen als `DEMO_WACHTWOORD` is ingevuld. Dat is voor al deze accounts het wachtwoord.
 
 - Gebruiker: `gebruiker@voorbeeld.example`
-- Winkels: `bakker@`, `bloemen@`, `restaurant@`, `boeken@`, `groente@` en `kleding@voorbeeld.example`
+- Winkels: `bakker@`, `bloemen@`, `kaarsen@`, `restaurant@`, `boeken@`, `messen@`, `groente@`, `kleding@` en `verzorging@voorbeeld.example`
 
 ## Waar staat wat?
 

@@ -6,12 +6,11 @@ export const STEDEN = [
 ];
 
 export const CATEGORIEEN = [
-  'Bakkerij', 'Supermarkt', 'Restaurant', 'Café', 'Groente en fruit',
-  'Bloemen en planten', 'Kleding', 'Drogisterij', 'Boeken en speelgoed', 'Overig',
+  'Eten en drinken', 'Huis en keuken', 'Bloemen en planten', 'Mode', 'Verzorging', 'Vrije tijd', 'Overig',
 ];
 
 // Bij deze bedrijven is een pakket altijd eten. De rest geeft het zelf aan.
-export const ALTIJD_ETEN = ['Bakkerij', 'Restaurant', 'Café', 'Groente en fruit'];
+export const ALTIJD_ETEN = ['Eten en drinken'];
 
 // De 14 allergenen die volgens de EU-regels vermeld moeten worden.
 export const ALLERGENEN = [

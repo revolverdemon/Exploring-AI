@@ -1,17 +1,14 @@
-import { BookOpen, Carrot, Coffee, Croissant, Flower2, Gift, Shirt, ShoppingBasket, SprayCan, Utensils, type LucideIcon } from 'lucide-react';
+import { Flower2, Gift, House, Puzzle, Shirt, SprayCan, Utensils, type LucideIcon } from 'lucide-react';
 
 const SOORT: Record<string, [LucideIcon, string, string, string]> = {
   // icoon, achtergrond, tas, icoonkleur
-  'Bakkerij': [Croissant, 'bg-zacht', 'fill-oranje', 'text-diep'],
-  'Supermarkt': [ShoppingBasket, 'bg-oranje', 'fill-diep', 'text-zacht'],
-  'Restaurant': [Utensils, 'bg-diep', 'fill-oranje', 'text-diep'],
-  'Café': [Coffee, 'bg-zacht', 'fill-diep', 'text-zacht'],
-  'Groente en fruit': [Carrot, 'bg-oranje', 'fill-zacht', 'text-diep'],
+  'Eten en drinken': [Utensils, 'bg-zacht', 'fill-oranje', 'text-diep'],
+  'Huis en keuken': [House, 'bg-diep', 'fill-oranje', 'text-diep'],
   'Bloemen en planten': [Flower2, 'bg-oranje', 'fill-diep', 'text-zacht'],
-  'Kleding': [Shirt, 'bg-diep', 'fill-zacht', 'text-diep'],
-  'Drogisterij': [SprayCan, 'bg-zacht', 'fill-oranje', 'text-diep'],
-  'Boeken en speelgoed': [BookOpen, 'bg-zacht', 'fill-diep', 'text-zacht'],
-  'Overig': [Gift, 'bg-oranje', 'fill-zacht', 'text-diep'],
+  'Mode': [Shirt, 'bg-diep', 'fill-zacht', 'text-diep'],
+  'Verzorging': [SprayCan, 'bg-zacht', 'fill-diep', 'text-zacht'],
+  'Vrije tijd': [Puzzle, 'bg-oranje', 'fill-zacht', 'text-diep'],
+  'Overig': [Gift, 'bg-zacht', 'fill-oranje', 'text-diep'],
 };
 
 // Een dichte verrassingstas in de kleur van de categorie.
