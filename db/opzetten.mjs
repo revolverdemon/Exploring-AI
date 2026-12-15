@@ -5,7 +5,7 @@ import { createClient } from '@supabase/supabase-js';
 import { instellingen, maakPool, supabaseAdres } from './verbinding.mjs';
 import { voorbeeldbedrijven, voorbeeldgebruiker } from './voorbeelddata.mjs';
 
-const { SUPABASE_SECRET_KEY, MISTRAL_API_KEY, DEMO_WACHTWOORD } = process.env;
+const { SUPABASE_SECRET_KEY, GEMINI_API_KEY, MISTRAL_API_KEY, DEMO_WACHTWOORD } = process.env;
 const db = maakPool();
 
 // Supabase kan een nieuw wachtwoord nog enkele minuten weigeren. Probeer het daarom een paar keer.
@@ -28,7 +28,8 @@ await db.end();
 
 console.log('Verbonden met Supabase, tabellen staan klaar.');
 if (!SUPABASE_SECRET_KEY) console.warn('LET OP: SUPABASE_SECRET_KEY ontbreekt. Registreren en inloggen werken nog niet.');
-if (!MISTRAL_API_KEY) console.warn('LET OP: MISTRAL_API_KEY ontbreekt. De AI-bot werkt nog niet.');
+if (!GEMINI_API_KEY && !MISTRAL_API_KEY) console.warn('LET OP: GEMINI_API_KEY ontbreekt. De AI-bot werkt nog niet.');
+else console.log(`AI-bot gebruikt ${GEMINI_API_KEY ? 'Gemini' : 'Mistral'}.`);
 
 async function zetVoorbeelddataKlaar() {
   for (const b of voorbeeldbedrijven) {

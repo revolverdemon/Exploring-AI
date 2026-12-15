@@ -3,7 +3,7 @@
 Website waarop winkels hun overgebleven voorraad verkopen als verrassingspakket.
 Klanten reserveren, betalen (demo) en halen op met een code.
 
-Gemaakt met Next.js, Tailwind CSS en Supabase. De AI-bot gebruikt Mistral.
+Gemaakt met Next.js, Tailwind CSS en Supabase. De AI-bot gebruikt Gemini (of Mistral als er geen Gemini-sleutel is).
 
 ## Sleutels
 
@@ -11,7 +11,9 @@ Gemaakt met Next.js, Tailwind CSS en Supabase. De AI-bot gebruikt Mistral.
 |---|---|---|
 | `DATABASE_URL` | Supabase > **Connect** > **Session pooler** | Database |
 | `SUPABASE_SECRET_KEY` | Supabase > **Settings** > **API Keys** > Secret keys | Registreren en inloggen |
-| `MISTRAL_API_KEY` | [console.mistral.ai](https://console.mistral.ai) > **API Keys** | AI-bot |
+| `GEMINI_API_KEY` | [Google AI Studio](https://aistudio.google.com) > **Get API key**, met betaalaccount | AI-bot |
+| `GEMINI_MODEL` | Niet verplicht. Leeg = nieuwste Gemini Flash | AI-bot |
+| `MISTRAL_API_KEY` | Niet verplicht. Alleen als er geen Gemini-sleutel is | AI-bot |
 | `DEMO_WACHTWOORD` | Verzin je zelf (minstens 8 tekens), niet verplicht | Inloggen bij de voorbeeldwinkels |
 
 Deze sleutels staan alleen op de server. Zet ze nooit op GitHub.
