@@ -70,27 +70,33 @@ async function vraagMistral(berichten: { role: string; content: string }[]): Pro
   return String(data.choices?.[0]?.message?.content ?? '');
 }
 
-// Gemini: gebruikt GEMINI_MODEL als die is ingevuld, anders het nieuwste stabiele Flash-model van Google.
-let geminiModel: string | undefined;
+// Gemini: eerst GEMINI_MODEL (als die is ingevuld), dan de nieuwste stabiele Flash-modellen, en als laatste Flash-Lite.
+// Is een model te druk, dan wacht de site even en probeert hij het volgende model.
+let geminiModellen: string[] | undefined;
 
-async function kiesGeminiModel(sleutel: string): Promise<string> {
-  if (process.env.GEMINI_MODEL) return process.env.GEMINI_MODEL.replace(/^models\//, '');
-  if (geminiModel) return geminiModel;
-  const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000', {
-    headers: { 'x-goog-api-key': sleutel }, signal: AbortSignal.timeout(15_000),
-  });
-  if (!r.ok) await geminiFout(r);
-  const { models = [] } = (await r.json()) as { models?: { name: string; supportedGenerationMethods?: string[] }[] };
-  const versie = (naam: string) => (naam.match(/gemini-(\d+(?:\.\d+)?)/)?.[1] ?? '0').split('.').map(Number);
-  const kandidaten = models
-    .filter((m) => m.supportedGenerationMethods?.includes('generateContent'))
-    .map((m) => m.name.replace(/^models\//, ''))
-    .filter((n) => /^gemini-\d+(\.\d+)?-flash$/.test(n)) // stabiel: geen preview, lite, latest, image of audio
-    .sort((a, b) => { const [x, y] = [versie(a), versie(b)]; return y[0] - x[0] || (y[1] ?? 0) - (x[1] ?? 0); });
-  if (!kandidaten.length) throw new Melding('Geen geschikt Gemini-model gevonden. Vul GEMINI_MODEL in op de server.');
-  console.log(`Gemini-model: ${kandidaten[0]}`);
-  return (geminiModel = kandidaten[0]);
+async function kiesGeminiModellen(sleutel: string): Promise<string[]> {
+  const eigen = process.env.GEMINI_MODEL?.trim().replace(/^models\//, '');
+  if (!geminiModellen) {
+    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000', {
+      headers: { 'x-goog-api-key': sleutel }, signal: AbortSignal.timeout(15_000),
+    });
+    if (!r.ok) { if (eigen) return [eigen]; await geminiFout(r); }
+    const { models = [] } = (await r.json()) as { models?: { name: string; supportedGenerationMethods?: string[] }[] };
+    const versie = (naam: string) => (naam.match(/gemini-(\d+(?:\.\d+)?)/)?.[1] ?? '0').split('.').map(Number);
+    const nieuwsteEerst = (a: string, b: string) => { const [x, y] = [versie(a), versie(b)]; return y[0] - x[0] || (y[1] ?? 0) - (x[1] ?? 0); };
+    const namen = models.filter((m) => m.supportedGenerationMethods?.includes('generateContent')).map((m) => m.name.replace(/^models\//, ''));
+    // Stabiel: geen preview, latest, image of audio.
+    const flash = namen.filter((n) => /^gemini-\d+(\.\d+)?-flash$/.test(n)).sort(nieuwsteEerst).slice(0, 2);
+    const lite = namen.filter((n) => /^gemini-\d+(\.\d+)?-flash-lite$/.test(n)).sort(nieuwsteEerst).slice(0, 1);
+    geminiModellen = [...flash, ...lite];
+    console.log(`Gemini-modellen: ${geminiModellen.join(', ') || 'geen gevonden'}`);
+  }
+  const lijst = [...new Set([...(eigen ? [eigen] : []), ...geminiModellen])];
+  if (!lijst.length) throw new Melding('Geen geschikt Gemini-model gevonden. Vul GEMINI_MODEL in op de server.');
+  return lijst;
 }
+
+const isDruk = (status: number) => status === 429 || status >= 500;
 
 async function geminiFout(r: Response): Promise<never> {
   const tekst = (await r.text()).slice(0, 400);
@@ -98,30 +104,44 @@ async function geminiFout(r: Response): Promise<never> {
   if (/API_KEY_INVALID|API key not valid/i.test(tekst) || r.status === 401) throw new Melding('De AI-sleutel klopt niet. Controleer GEMINI_API_KEY op de server.');
   if (r.status === 403) throw new Melding('Deze Gemini-sleutel mag de AI niet gebruiken. Controleer je project in Google AI Studio.');
   if (r.status === 404) throw new Melding('Het Gemini-model bestaat niet (meer). Pas GEMINI_MODEL aan of laat het leeg.');
-  if (r.status === 429) throw new Melding('De AI is even te druk of je tegoed is op. Wacht een minuut en probeer het opnieuw.');
+  if (isDruk(r.status)) throw new Melding('De AI is nu erg druk. Wacht een minuut en klik dan opnieuw.');
   throw new Melding('De AI heeft een storing. Probeer het later opnieuw.');
 }
 
 async function vraagGemini(berichten: { role: string; content: string }[]): Promise<string> {
   const sleutel = process.env.GEMINI_API_KEY!;
-  let r: Response;
-  try {
-    const model = await kiesGeminiModel(sleutel);
-    r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': sleutel },
-      body: JSON.stringify({
-        contents: berichten.map((b) => ({ role: b.role === 'assistant' ? 'model' : 'user', parts: [{ text: b.content }] })),
-        generationConfig: { temperature: 0.8, responseMimeType: 'application/json' },
-      }),
-      signal: AbortSignal.timeout(45_000),
-    });
-  } catch (e) {
-    if (e instanceof Melding) throw e;
-    throw new Melding('De AI reageert niet. Probeer het zo opnieuw.');
+  const modellen = await kiesGeminiModellen(sleutel);
+  const body = JSON.stringify({
+    contents: berichten.map((b) => ({ role: b.role === 'assistant' ? 'model' : 'user', parts: [{ text: b.content }] })),
+    generationConfig: { temperature: 0.8, responseMimeType: 'application/json' },
+  });
+  // Elk model twee keer proberen (met even wachten), daarna het volgende model.
+  const pogingen = modellen.flatMap((m) => [m, m]).slice(0, 5);
+  let laatste: Response | undefined;
+  for (const [i, model] of pogingen.entries()) {
+    if (i > 0) await new Promise((klaar) => setTimeout(klaar, i % 2 ? 1500 : 500));
+    let r: Response;
+    try {
+      r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': sleutel }, body,
+        signal: AbortSignal.timeout(30_000),
+      });
+    } catch {
+      console.warn(`Gemini ${model} reageert niet.`);
+      continue;
+    }
+    if (r.ok) {
+      const data = await r.json();
+      const delen: { text?: string; thought?: boolean }[] = data.candidates?.[0]?.content?.parts ?? [];
+      const tekst = delen.filter((d) => !d.thought).map((d) => d.text ?? '').join('');
+      if (tekst) return tekst;
+      console.warn(`Gemini ${model} gaf een leeg antwoord (${data.candidates?.[0]?.finishReason ?? 'onbekend'}).`);
+      continue;
+    }
+    if (!isDruk(r.status)) await geminiFout(r); // sleutel of model fout: opnieuw proberen helpt niet
+    console.warn(`Gemini ${model} is druk (${r.status}), opnieuw proberen.`);
+    laatste = r;
   }
-  if (!r.ok) await geminiFout(r);
-  const data = await r.json();
-  const delen: { text?: string; thought?: boolean }[] = data.candidates?.[0]?.content?.parts ?? [];
-  return delen.filter((d) => !d.thought).map((d) => d.text ?? '').join('');
+  if (laatste) await geminiFout(laatste);
+  throw new Melding('De AI reageert niet. Probeer het zo opnieuw.');
 }
