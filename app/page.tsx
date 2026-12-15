@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { redirect } from 'next/navigation';
 import { Leeg } from '@/components/Leeg';
 import { PakketKaart } from '@/components/PakketKaart';
 import { StadKiezer } from '@/components/StadKiezer';
@@ -9,7 +8,6 @@ import { gekozenStad, haalAccount } from '@/lib/sessie';
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ categorie?: string }> }) {
   const account = await haalAccount();
-  if (account?.soort === 'bedrijf') redirect('/winkel');
   const stad = await gekozenStad();
   const { categorie: gevraagd } = await searchParams;
   const categorie = CATEGORIEEN.find((c) => c === gevraagd);

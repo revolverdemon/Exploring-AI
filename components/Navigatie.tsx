@@ -6,7 +6,7 @@ import { uitloggen } from '@/app/acties/account';
 
 const MENU = {
   gebruiker: [{ naar: '/', tekst: 'Pakketten', Icoon: ShoppingBag }, { naar: '/bestellingen', tekst: 'Bestellingen', Icoon: ReceiptText }],
-  bedrijf: [{ naar: '/winkel', tekst: 'Mijn winkel', Icoon: Store }, { naar: '/winkel/nieuw', tekst: 'Nieuw pakket', Icoon: PackagePlus }],
+  bedrijf: [{ naar: '/', tekst: 'Pakketten', Icoon: ShoppingBag }, { naar: '/winkel', tekst: 'Mijn winkel', Icoon: Store }, { naar: '/winkel/nieuw', tekst: 'Nieuw pakket', Icoon: PackagePlus }],
   bezoeker: [{ naar: '/', tekst: 'Pakketten', Icoon: ShoppingBag }, { naar: '/inloggen', tekst: 'Inloggen', Icoon: LogIn }, { naar: '/registreren', tekst: 'Registreren', Icoon: UserPlus }],
 };
 const STIJL = 'flex flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-xs font-semibold sm:h-10 sm:flex-none sm:flex-row sm:gap-2 sm:px-4 sm:text-sm';

@@ -39,6 +39,8 @@ export async function eisBedrijf(): Promise<Bedrijf> {
 
 export async function gekozenStad(): Promise<string> {
   const account = await haalAccount();
-  const stad = account?.soort === 'gebruiker' ? account.stad : (await cookies()).get('stad')?.value;
+  // Gebruiker: de stad uit zijn account. Bedrijf en bezoeker: de laatst gekozen stad, of anders de eigen stad van het bedrijf.
+  const stad = account?.soort === 'gebruiker' ? account.stad
+    : (await cookies()).get('stad')?.value ?? (account?.soort === 'bedrijf' ? account.bedrijf.stad : undefined);
   return stad && STEDEN.includes(stad) ? stad : 'Amsterdam';
 }

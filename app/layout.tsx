@@ -18,7 +18,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
       <body className="pb-18 sm:pb-0">
         <header className="bg-oranje">
           <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
-            <Link href={account?.soort === 'bedrijf' ? '/winkel' : '/'} className="font-kop text-xl font-extrabold tracking-tight">{SITE_NAAM}</Link>
+            <Link href="/" className="font-kop text-xl font-extrabold tracking-tight">{SITE_NAAM}</Link>
             <Navigatie soort={account?.soort ?? null} />
           </div>
         </header>
