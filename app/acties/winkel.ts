@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { maakPakketMetAI } from '@/lib/ai';
 import { ALTIJD_ETEN } from '@/lib/constanten';
-import { controleerEten, controleerInhoud, controleerPrijs, controleerTekst, controleerVoorraad, type Invoer, type Product, type Voorbeeld } from '@/lib/controle';
+import { controleerEten, controleerInhoud, controleerPrijs, controleerTekst, controleerVoorraad, kiesTaal, schoneVertalingen, type Invoer, type Product, type Voorbeeld } from '@/lib/controle';
 import { vraag } from '@/lib/db';
 import { Melding, metMelding, type Status } from '@/lib/melding';
 import { eisBedrijf } from '@/lib/sessie';
@@ -29,11 +29,12 @@ export async function plaatsPakket(invoer: Invoer, voorbeeld: Voorbeeld): Promis
     const { allergenen, houdbaarTot } = controleerEten(isEten, invoer.allergenen, invoer.houdbaarTot);
     const voorraad = controleerVoorraad(invoer.producten, invoer.aantal);
     const inhoud = controleerInhoud(voorbeeld.inhoud, voorraad);
-    const { titel, verhaal } = controleerTekst(voorbeeld.titel, voorbeeld.verhaal, voorraad);
+    const vertalingen = schoneVertalingen(voorbeeld.vertalingen);
+    const { titel, verhaal } = controleerTekst(voorbeeld.titel, voorbeeld.verhaal, voorraad, vertalingen);
     await vraag(
-      `insert into verrassingspakketten (bedrijf_id, titel, verhaal, prijs, aantal, is_eten, allergenen, houdbaar_tot, inhoud)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
-      [bedrijf.id, titel, verhaal, prijs, invoer.aantal, isEten, allergenen, houdbaarTot, JSON.stringify(inhoud)]);
+      `insert into verrassingspakketten (bedrijf_id, titel, verhaal, prijs, aantal, is_eten, allergenen, houdbaar_tot, inhoud, taal, vertalingen)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
+      [bedrijf.id, titel, verhaal, prijs, invoer.aantal, isEten, allergenen, houdbaarTot, JSON.stringify(inhoud), kiesTaal(invoer.taal), JSON.stringify(vertalingen)]);
   });
   if (status.fout) return status;
   redirect('/winkel?geplaatst=1');
@@ -42,10 +43,10 @@ export async function plaatsPakket(invoer: Invoer, voorbeeld: Voorbeeld): Promis
 export async function pasPakketAan(id: number, _: Status, f: FormData): Promise<Status> {
   const bedrijf = await eisBedrijf();
   const status = await metMelding(async () => {
-    const [p] = await vraag<{ is_eten: boolean; inhoud: Product[] }>(
-      'select is_eten, inhoud from verrassingspakketten where id = $1 and bedrijf_id = $2', [id, bedrijf.id]);
+    const [p] = await vraag<{ is_eten: boolean; inhoud: Product[]; vertalingen: string[] }>(
+      'select is_eten, inhoud, vertalingen from verrassingspakketten where id = $1 and bedrijf_id = $2', [id, bedrijf.id]);
     if (!p) throw new Melding('Dit pakket bestaat niet meer.');
-    const { titel, verhaal } = controleerTekst(String(f.get('titel')), String(f.get('verhaal')), p.inhoud);
+    const { titel, verhaal } = controleerTekst(String(f.get('titel')), String(f.get('verhaal')), p.inhoud, p.vertalingen);
     const prijs = controleerPrijs(Number(f.get('prijs')));
     const aantal = Number(f.get('aantal')), was = Number(f.get('was'));
     if (!Number.isInteger(aantal) || !Number.isInteger(was) || aantal < 0 || aantal > 500) throw new Melding('Vul een aantal in van 0 tot 500.');

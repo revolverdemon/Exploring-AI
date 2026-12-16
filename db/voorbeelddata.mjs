@@ -32,10 +32,10 @@ export const voorbeeldbedrijven = [
     pakketten: [
       { titel: 'Avond vrij', prijs: 7.5, aantal: 5, allergenen: 'Gluten, Melk, Selderij',
         verhaal: 'Vanavond niet koken, wel goed eten. Onze kok vult dit pakket met wat er in de keuken over is. Opwarmen, aan tafel en klaar. Precies goed voor één stevige eter of twee kleine.',
-        inhoud: [{ naam: 'Lasagne (portie)', aantal: 1 }, { naam: 'Tomatensoep', aantal: 1 }] },
+        inhoud: [{ naam: 'Lasagne (portie)', aantal: 1 }, { naam: 'Tomatensoep', aantal: 1 }, { naam: 'Stokbrood', aantal: 1 }] },
       { titel: 'Verrassing van de kok', prijs: 9, aantal: 3, allergenen: 'Vis, Melk, Mosterd',
         verhaal: 'Voor nieuwsgierige eters die zich graag laten verrassen. Je krijgt wat onze gasten vandaag ook op hun bord hadden. Lekker voor een rustige avond op de bank.',
-        inhoud: [{ naam: 'Zalmfilet', aantal: 1 }, { naam: 'Aardappelgratin', aantal: 1 }] },
+        inhoud: [{ naam: 'Zalmfilet', aantal: 1 }, { naam: 'Aardappelgratin', aantal: 1 }, { naam: 'Groene salade', aantal: 1 }] },
     ],
   },
   {
@@ -44,10 +44,10 @@ export const voorbeeldbedrijven = [
     pakketten: [
       { titel: 'Regenachtige zondag', prijs: 10, aantal: 4,
         verhaal: 'Telefoon weg, dekentje erbij. Dit pakket is gemaakt voor mensen die graag even verdwijnen in een ander leven. Ook leuk om cadeau te geven aan iemand die alles al heeft.',
-        inhoud: [{ naam: 'Roman', aantal: 1 }, { naam: 'Thriller', aantal: 1 }] },
+        inhoud: [{ naam: 'Roman', aantal: 1 }, { naam: 'Thriller', aantal: 1 }, { naam: 'Boekenlegger', aantal: 1 }] },
       { titel: 'Speelkwartier', prijs: 7.95, aantal: 6,
         verhaal: 'Voor kleine handen en grote fantasie. Met dit pakket is een vrije middag zo gevuld. Past goed bij kinderen van ongeveer vier tot acht jaar, en bij ouders die graag meedoen.',
-        inhoud: [{ naam: 'Prentenboek', aantal: 1 }, { naam: 'Houten puzzel', aantal: 1 }] },
+        inhoud: [{ naam: 'Prentenboek', aantal: 1 }, { naam: 'Houten puzzel', aantal: 1 }, { naam: 'Kleurpotloden', aantal: 1 }] },
     ],
   },
   {
@@ -68,7 +68,7 @@ export const voorbeeldbedrijven = [
     pakketten: [
       { titel: 'Warm de winter door', prijs: 12.5, aantal: 4,
         verhaal: 'Voor koude fietsritten en lange wandelingen. Alles is nieuw en past bijna iedereen, dus je hoeft geen maat te kiezen. Houd het zelf, of verras iemand die het altijd koud heeft.',
-        inhoud: [{ naam: 'Wollen sjaal', aantal: 1 }, { naam: 'Muts', aantal: 1 }] },
+        inhoud: [{ naam: 'Wollen sjaal', aantal: 1 }, { naam: 'Muts', aantal: 1 }, { naam: 'Handschoenen', aantal: 1 }] },
       { titel: 'Lekker thuis', prijs: 9.95, aantal: 5,
         verhaal: 'Voor avonden waarop je nergens meer heen hoeft. Zacht, makkelijk en precies goed voor op de bank. Een klein cadeautje voor jezelf, met een maat die voor de meeste mensen werkt.',
         inhoud: [{ naam: 'Huissokken (paar)', aantal: 2 }, { naam: 'Fleecedeken', aantal: 1 }] },
@@ -89,7 +89,7 @@ export const voorbeeldbedrijven = [
     pakketten: [
       { titel: 'Voor de thuiskok', prijs: 19.95, aantal: 3,
         verhaal: 'Voor wie graag uitgebreid aan het aanrecht staat. Alles is nieuw, alleen de doos is niet meer perfect. Na dit pakket ga je anders naar je groenten kijken. Fijn voor wie net op zichzelf woont, of voor iemand die elke zondag kookt voor de hele familie.',
-        inhoud: [{ naam: 'Koksmes 20 cm', aantal: 1 }, { naam: 'Messenslijper', aantal: 1 }] },
+        inhoud: [{ naam: 'Koksmes 20 cm', aantal: 1 }, { naam: 'Messenslijper', aantal: 1 }, { naam: 'Theedoek', aantal: 1 }] },
     ],
   },
   {

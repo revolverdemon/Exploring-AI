@@ -2,7 +2,7 @@
 import { useRef, useState, useTransition } from 'react';
 import { ArrowLeft, Lock, Plus, RefreshCw, Sparkles, X } from 'lucide-react';
 import { maakVoorbeeld, plaatsPakket } from '@/app/acties/winkel';
-import { MAX_TITEL, MAX_WOORDEN } from '@/lib/constanten';
+import { MAX_TITEL, MAX_WOORDEN, MIN_STUKS, TALEN, type Taal } from '@/lib/constanten';
 import { telWoorden, type Invoer, type Voorbeeld } from '@/lib/controle';
 import { euro } from '@/lib/tijd';
 import { EtenVelden } from './EtenVelden';
@@ -18,6 +18,7 @@ export function PakketMaker({ bedrijf, categorie, altijdEten, vanaf }: { bedrijf
   const [prijs, zetPrijs] = useState('');
   const [aantal, zetAantal] = useState(3);
   const [isEten, zetIsEten] = useState(altijdEten);
+  const [taal, zetTaal] = useState<Taal>('nl');
   const [eten, zetEten] = useState({ allergenen: [] as string[], houdbaarTot: '' });
   const [voorbeeld, zetVoorbeeld] = useState<Voorbeeld>();
   const [bewerken, zetBewerken] = useState(false);
@@ -26,7 +27,7 @@ export function PakketMaker({ bedrijf, categorie, altijdEten, vanaf }: { bedrijf
 
   const invoer: Invoer = {
     producten: rijen.filter((r) => r.naam.trim()).map(({ naam, aantal }) => ({ naam: naam.trim().replace(/\s+/g, ' '), aantal })),
-    prijs: Number(prijs.replace(',', '.')), aantal, isEten, ...eten,
+    prijs: Number(prijs.replace(',', '.')), aantal, isEten, taal, ...eten,
   };
   const wijzig = (id: number, deel: Partial<Rij>) => zetRijen((r) => r.map((x) => (x.id === id ? { ...x, ...deel } : x)));
   const nieuweRij = () => zetRijen((r) => [...r, { id: volgende.current++, naam: '', aantal: 1 }]);
@@ -66,6 +67,14 @@ export function PakketMaker({ bedrijf, categorie, altijdEten, vanaf }: { bedrijf
               <input inputMode="decimal" required placeholder="5,00" value={prijs} onChange={(e) => zetPrijs(e.target.value)} className="veld pl-8" /></span>
           </label>
           <div><span className="label">Aantal pakketten</span><div className="flex h-11 items-center"><Teller waarde={aantal} zet={zetAantal} max={500} wat="pakketten" /></div></div>
+          <fieldset>
+            <legend className="label">Taal van het pakket</legend>
+            <div className="flex h-11 items-center gap-1.5">
+              {(Object.keys(TALEN) as Taal[]).map((t) => (
+                <label key={t} className="keuze"><input type="radio" name="taal" checked={taal === t} onChange={() => zetTaal(t)} className="sr-only" />{TALEN[t]}</label>
+              ))}
+            </div>
+          </fieldset>
           {!altijdEten && (
             <fieldset>
               <legend className="label">Zit er eten of drinken in?</legend>
@@ -93,7 +102,7 @@ export function PakketMaker({ bedrijf, categorie, altijdEten, vanaf }: { bedrijf
         <section className="overflow-hidden rounded-2xl border border-diep/15 bg-white">
           <Tas categorie={categorie} className="h-28" />
           <div className="p-4">
-            <p className="text-sm font-medium">Zo ziet de klant het, bij {bedrijf}</p>
+            <p className="text-sm font-medium">Zo ziet de klant het, bij {bedrijf} ({TALEN[taal]})</p>
             {bewerken ? (
               <div className="mt-2 space-y-2">
                 <input aria-label="Titel" maxLength={MAX_TITEL} value={voorbeeld.titel} onChange={(e) => zetVoorbeeld({ ...voorbeeld, titel: e.target.value })} className="veld font-semibold" />
@@ -110,7 +119,7 @@ export function PakketMaker({ bedrijf, categorie, altijdEten, vanaf }: { bedrijf
 
         <section className="rounded-2xl bg-diep p-4 text-white">
           <h2 className="flex items-center gap-2"><Lock size={18} aria-hidden />Geheime inhoud</h2>
-          <p className="mt-1 text-sm text-zacht">Alleen jij ziet dit. Stop dit in elk pakket:</p>
+          <p className="mt-1 text-sm text-zacht">Alleen jij ziet dit. Stop dit in elk pakket (minstens {MIN_STUKS} stuks):</p>
           <ul className="mt-3 divide-y divide-white/20">
             {invoer.producten.filter((p, i, a) => a.findIndex((x) => x.naam.toLowerCase() === p.naam.toLowerCase()) === i).map(({ naam }) => {
               const totaal = invoer.producten.filter((p) => p.naam.toLowerCase() === naam.toLowerCase()).reduce((t, p) => t + p.aantal, 0);

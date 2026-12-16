@@ -39,7 +39,13 @@ async function zetVoorbeelddataKlaar() {
        on conflict (voorbeeld) do update set stad = excluded.stad, categorie = excluded.categorie
        returning id, xmax = 0 as nieuw`,
       [b.voorbeeld, b.naam, b.uitleg, b.stad, b.adres, b.categorie]);
-    if (!nieuw.nieuw) continue;
+    if (!nieuw.nieuw) {
+      // Bestaande voorbeeldpakketten krijgen de inhoud uit dit bestand (minstens 3 producten).
+      for (const p of b.pakketten) {
+        await db.query('update verrassingspakketten set inhoud = $3 where bedrijf_id = $1 and titel = $2', [nieuw.id, p.titel, JSON.stringify(p.inhoud)]);
+      }
+      continue;
+    }
     for (const [begin, eind] of b.tijden) {
       await db.query(
         `insert into tijdsloten (bedrijf_id, dag, begintijd, eindtijd, max_bestellingen)

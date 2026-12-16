@@ -1,33 +1,39 @@
 import 'server-only';
-import { MAX_TITEL, MAX_WOORDEN } from './constanten';
-import { controleerInhoud, controleerTekst, controleerVoorraad, geheimeWoorden, type Invoer, type Voorbeeld } from './controle';
+import { MAX_TITEL, MAX_WOORDEN, MIN_STUKS } from './constanten';
+import { controleerInhoud, controleerTekst, controleerVoorraad, geheimeWoorden, schoneVertalingen, type Invoer, type Voorbeeld } from './controle';
 import { Melding } from './melding';
 import { euro } from './tijd';
 import type { Bedrijf } from './sessie';
 
-type Antwoord = { titel: string; verhaal: string; inhoud: { nr: number; aantal: number }[] };
+type Antwoord = { titel: string; verhaal: string; inhoud: { nr: number; aantal: number }[]; vertalingen?: string[] };
 
 // De AI stelt een pakket samen. Daarna controleren we het zelf; klopt het niet, dan moet de AI het verbeteren.
 export async function maakPakketMetAI(bedrijf: Bedrijf, invoer: Invoer, vorigeTitel?: string): Promise<Voorbeeld> {
   const voorraad = controleerVoorraad(invoer.producten, invoer.aantal);
   const bruikbaar = voorraad.filter((p) => p.max > 0);
   const geheim = geheimeWoorden(voorraad);
+  const engels = invoer.taal === 'en';
 
   const opdracht = `Je helpt een winkel om overgebleven voorraad te verkopen als verrassingspakket, zodat er minder wordt weggegooid.
 Bedrijf: ${bedrijf.naam} (${bedrijf.categorie}). Over het bedrijf: ${bedrijf.uitleg}
 Er komen ${invoer.aantal} gelijke pakketten van ${euro(invoer.prijs)} per stuk.
 
-Voorraad. "max" is het hoogste aantal dat in één pakket mag:
+Voorraad. De productnamen kunnen in het Nederlands of in het Engels zijn. "max" is het hoogste aantal dat in één pakket mag:
 ${bruikbaar.map((p, i) => `nr ${i + 1}: ${p.naam} (max ${p.max})`).join('\n')}
 
 Doe dit:
 1. Kies producten die goed bij elkaar passen en eerlijk zijn voor de prijs. Gebruik alleen nummers uit de lijst en ga nooit boven max.
-2. Schrijf een vrolijke titel van maximaal ${MAX_TITEL} tekens.
-3. Schrijf een kort, mooi verhaal in het Nederlands van 35 tot 60 woorden: waarom dit een goed pakket is en bij wie het past.
-   Spreek de klant aan met "je". Verzin geen feiten over gezondheid, herkomst of korting.
-4. De inhoud is geheim. Noem in titel en verhaal geen enkel product. Gebruik deze woorden niet, ook niet als deel van een ander woord: ${geheim.join(', ')}.
-${vorigeTitel ? `5. Maak iets duidelijk anders dan het vorige voorstel "${vorigeTitel}".\n` : ''}
-Antwoord alleen met JSON: {"titel": "...", "verhaal": "...", "inhoud": [{"nr": 1, "aantal": 2}]}`;
+   Een pakket bevat minstens ${MIN_STUKS} producten in totaal (tel de aantallen op).
+2. Schrijf in het ${engels ? 'Engels' : 'Nederlands'} een vrolijke titel van maximaal ${MAX_TITEL} tekens.
+3. Schrijf in het ${engels ? 'Engels' : 'Nederlands'} een kort, leuk verhaal van 35 tot 60 woorden: waarom dit een goed pakket is en bij wie het past.
+   Spreek de klant aan met ${engels ? '"you"' : '"je"'}.
+4. Wees eerlijk en misleid de klant niet. Het gaat om overgebleven voorraad: beloof niet te veel en overdrijf niet.
+   Gebruik geen woorden als luxe, gegarandeerd, onvergetelijk, exclusief, gratis of ultiem (of de Engelse versies).
+   Verzin geen feiten over gezondheid, herkomst, kwaliteit of korting.
+5. De inhoud is geheim. Noem in titel en verhaal geen enkel product, ook niet in een andere taal. Gebruik deze woorden niet, ook niet als deel van een ander woord: ${geheim.join(', ')}.
+6. Zet in "vertalingen" de naam van elk product uit de lijst in het ${engels ? 'Engels' : 'Nederlands'}.
+${vorigeTitel ? `7. Maak iets duidelijk anders dan het vorige voorstel "${vorigeTitel}".\n` : ''}
+Antwoord alleen met JSON: {"titel": "...", "verhaal": "...", "inhoud": [{"nr": 1, "aantal": 2}], "vertalingen": ["..."]}`;
 
   const berichten = [{ role: 'user', content: opdracht }];
   for (let poging = 1; poging <= 3; poging++) {
@@ -36,7 +42,8 @@ Antwoord alleen met JSON: {"titel": "...", "verhaal": "...", "inhoud": [{"nr": 1
       const a = JSON.parse(tekst) as Antwoord;
       if (!Array.isArray(a.inhoud)) throw new Melding('De lijst "inhoud" ontbreekt.');
       const inhoud = controleerInhoud(a.inhoud.map((x) => ({ naam: bruikbaar[x.nr - 1]?.naam ?? `nr ${x.nr}`, aantal: x.aantal })), voorraad);
-      return { ...controleerTekst(a.titel, a.verhaal, voorraad), inhoud };
+      const vertalingen = schoneVertalingen(a.vertalingen);
+      return { ...controleerTekst(a.titel, a.verhaal, voorraad, vertalingen), inhoud, vertalingen };
     } catch (e) {
       if (!(e instanceof Melding || e instanceof SyntaxError)) throw e;
       console.warn(`AI-voorstel ${poging} afgekeurd: ${e.message}`);

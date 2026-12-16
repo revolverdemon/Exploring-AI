@@ -15,8 +15,8 @@ export function PakketKaart({ p }: { p: Pakket }) {
       </div>
       <div className="flex flex-1 flex-col p-3.5">
         <p className="pr-24 text-sm font-medium">{p.bedrijf}</p>
-        <h2 className="mt-0.5"><Link href={`/pakket/${p.id}`} className="outline-none after:absolute after:inset-0">{p.titel}</Link></h2>
-        <p className="mt-1 line-clamp-3 text-sm">{p.verhaal}</p>
+        <h2 lang={p.taal} className="mt-0.5"><Link href={`/pakket/${p.id}`} className="outline-none after:absolute after:inset-0">{p.titel}</Link></h2>
+        <p lang={p.taal} className="mt-1 line-clamp-3 text-sm">{p.taal === 'en' && <span className="mr-1.5 rounded bg-goud px-1.5 py-px text-xs font-bold text-white" lang="nl">English</span>}{p.verhaal}</p>
         {p.allergenen && <p className="mt-1.5 text-sm"><strong>Allergenen:</strong> {p.allergenen}</p>}
         <div className="mt-auto flex items-center justify-between gap-2 pt-3">
           <p className="flex items-center gap-1.5 text-sm font-medium"><Clock size={16} className="shrink-0" aria-hidden />

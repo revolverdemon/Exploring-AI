@@ -20,8 +20,8 @@ export default async function PakketPagina({ params }: { params: Promise<{ id: s
             <Tas categorie={p.categorie} className="h-36" />
             <div className="p-4">
               <p className="font-medium">{p.bedrijf} ({p.categorie})</p>
-              <div className="flex items-start justify-between gap-3"><h1>{p.titel}</h1><p className="font-kop text-2xl font-bold whitespace-nowrap">{euro(p.prijs)}</p></div>
-              <p className="mt-2">{p.verhaal}</p>
+              <div className="flex items-start justify-between gap-3"><h1 lang={p.taal}>{p.titel}</h1><p className="font-kop text-2xl font-bold whitespace-nowrap">{euro(p.prijs)}</p></div>
+              <p lang={p.taal} className="mt-2">{p.taal === 'en' && <span lang="nl" className="mr-1.5 rounded bg-goud px-1.5 py-px text-xs font-bold text-white">English</span>}{p.verhaal}</p>
               {p.allergenen && <p className="mt-3 rounded-xl bg-zacht px-3 py-2 text-sm"><strong>Allergenen:</strong> {p.allergenen}{p.houdbaar_tot && <><br /><strong>Houdbaar tot en met:</strong> {langeDatum(p.houdbaar_tot)}</>}</p>}
               <p className="mt-3 flex items-start gap-1.5 text-sm"><MapPin size={17} className="mt-px shrink-0" aria-hidden /><span>{p.adres}, {p.stad}<br />{p.uitleg}</span></p>
             </div>

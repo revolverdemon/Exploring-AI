@@ -3,13 +3,13 @@ import { vraag } from './db';
 
 export type Tijd = { id: number; datum: string; begin: string; eind: string };
 export type Pakket = {
-  id: number; titel: string; verhaal: string; prijs: number; aantal: number; allergenen: string | null; houdbaar_tot: string | null;
+  id: number; titel: string; verhaal: string; taal: 'nl' | 'en'; prijs: number; aantal: number; allergenen: string | null; houdbaar_tot: string | null;
   bedrijf: string; categorie: string; uitleg: string; stad: string; adres: string; tijden: Tijd[];
 };
 
 // Wat een klant mag zien. De geheime inhoud wordt hier bewust nooit opgehaald.
 const OPENBAAR = `
-  select p.id, p.titel, p.verhaal, p.prijs, p.aantal, p.allergenen, p.houdbaar_tot,
+  select p.id, p.titel, p.verhaal, p.taal, p.prijs, p.aantal, p.allergenen, p.houdbaar_tot,
     b.naam as bedrijf, b.categorie, b.uitleg, b.stad, b.adres, t.tijden
   from verrassingspakketten p
   join bedrijven b on b.id = p.bedrijf_id

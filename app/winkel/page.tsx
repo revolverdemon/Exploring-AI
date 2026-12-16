@@ -12,7 +12,7 @@ import { dagNaam, euro, hoofdletter, tijdstip, vandaag } from '@/lib/tijd';
 
 export const metadata = { title: 'Mijn winkel' };
 
-type Pakket = { id: number; titel: string; prijs: number; aantal: number; allergenen: string | null; houdbaar_tot: string | null; inhoud: Product[]; gepauzeerd: boolean };
+type Pakket = { id: number; titel: string; prijs: number; aantal: number; allergenen: string | null; houdbaar_tot: string | null; inhoud: Product[]; gepauzeerd: boolean; taal: string };
 type Bestelling = { nummer: number; klant: string; titel: string; aantal: number; bedrag: number; inhoud: Product[]; ophaaldatum: string; begin: string; eind: string; ophaalcode: string; opgehaald_op: Date | null };
 type Tijdslot = { id: number; dag: number; begin: string; eind: string; max_bestellingen: number };
 
@@ -22,7 +22,7 @@ export default async function Winkel({ searchParams }: { searchParams: Promise<{
   const b = await eisBedrijf();
   const { geplaatst } = await searchParams;
   const [pakketten, bestellingen, tijdsloten] = await Promise.all([
-    vraag<Pakket>('select id, titel, prijs, aantal, allergenen, houdbaar_tot, inhoud, gepauzeerd from verrassingspakketten where bedrijf_id = $1 order by aangemaakt desc, id desc', [b.id]),
+    vraag<Pakket>('select id, titel, prijs, aantal, allergenen, houdbaar_tot, inhoud, gepauzeerd, taal from verrassingspakketten where bedrijf_id = $1 order by aangemaakt desc, id desc', [b.id]),
     vraag<Bestelling>(
       `select o.nummer, coalesce(g.naam, 'Klant') as klant, o.titel, o.aantal, o.bedrag, o.inhoud, o.ophaaldatum,
          to_char(o.begintijd, 'HH24:MI') as begin, to_char(o.eindtijd, 'HH24:MI') as eind, o.ophaalcode, o.opgehaald_op
@@ -84,7 +84,7 @@ export default async function Winkel({ searchParams }: { searchParams: Promise<{
                   return (
                     <li key={p.id} className="vlak">
                       <div className="flex items-start justify-between gap-3">
-                        <p className="font-semibold">{p.titel}</p>
+                        <p className="font-semibold">{p.titel}{p.taal === 'en' && <span className="ml-1.5 text-sm font-normal"> (English)</span>}</p>
                         <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap ${stand === 'Online' ? 'bg-diep text-creme' : 'bg-rood text-white'}`}>{stand}</span>
                       </div>
                       <p className="text-sm">{euro(p.prijs)}, nog {p.aantal} beschikbaar{p.houdbaar_tot && `, houdbaar t/m ${dagNaam(p.houdbaar_tot)}`}</p>

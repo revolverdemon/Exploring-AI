@@ -44,6 +44,8 @@ create table if not exists verrassingspakketten (
   check (not is_eten or (allergenen is not null and houdbaar_tot is not null))
 );
 create index if not exists pakketten_per_bedrijf on verrassingspakketten (bedrijf_id);
+alter table verrassingspakketten add column if not exists taal text not null default 'nl' check (taal in ('nl', 'en'));
+alter table verrassingspakketten add column if not exists vertalingen jsonb not null default '[]'; -- geheim, net als inhoud
 
 -- Een bestelling bewaart zijn eigen kopie van de gegevens.
 -- Zo blijft hij kloppen als het bedrijf het pakket of tijdslot later wijzigt of verwijdert.

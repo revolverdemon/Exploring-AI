@@ -18,4 +18,8 @@ export const ALLERGENEN = [
 export const DAGEN = ['maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag', 'zondag'];
 
 export const MAX_WOORDEN = 80;
+export const MIN_STUKS = 3; // een pakket bevat minstens 3 producten (stuks in totaal)
+
+export const TALEN = { nl: 'Nederlands', en: 'English' } as const;
+export type Taal = keyof typeof TALEN;
 export const MAX_TITEL = 50;
