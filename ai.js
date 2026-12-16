@@ -107,6 +107,7 @@ async function vraagAI(berichten) {
 
 // ---------- Gemini (Google) ----------
 let geminiModellen;
+let laatstWerkend; // het model dat de vorige keer antwoordde, probeer dat eerst
 
 async function kiesGeminiModellen(sleutel) {
   const eigen = process.env.GEMINI_MODEL?.trim().replace(/^models\//, '');
@@ -132,7 +133,7 @@ async function kiesGeminiModellen(sleutel) {
       return [eigen];
     }
   }
-  const lijst = [...new Set([...(eigen ? [eigen] : []), ...geminiModellen])];
+  const lijst = [...new Set([...(eigen ? [eigen] : []), ...(laatstWerkend ? [laatstWerkend] : []), ...geminiModellen])];
   if (!lijst.length) throw new Melding('Geen geschikt Gemini-model gevonden. Vul GEMINI_MODEL in op de server.');
   return lijst;
 }
@@ -145,7 +146,9 @@ async function vraagGemini(berichten) {
     generationConfig: { temperature: 0.2, responseMimeType: 'application/json' },
   });
   let laatsteFout = 'De AI reageert niet. Probeer het later opnieuw.';
+  const overslaan = new Set();
   for (const [i, model] of modellen.flatMap((m) => [m, m]).slice(0, 5).entries()) {
+    if (overslaan.has(model)) continue;
     if (i > 0) await new Promise((klaar) => setTimeout(klaar, 1200));
     let r;
     try {
@@ -156,13 +159,14 @@ async function vraagGemini(berichten) {
     if (r.ok) {
       const data = await r.json();
       const tekst = (data.candidates?.[0]?.content?.parts ?? []).filter((d) => !d.thought).map((d) => d.text ?? '').join('');
-      if (tekst) return { tekst, model };
+      if (tekst) { laatstWerkend = model; return { tekst, model }; }
       continue;
     }
     const fout = (await r.text()).slice(0, 300);
     console.error(`Gemini ${model} ${r.status}: ${fout}`);
     if (r.status === 400 && /API key not valid/i.test(fout)) throw new Melding('De AI-sleutel klopt niet. Controleer GEMINI_API_KEY.');
     if (r.status === 401 || r.status === 403) throw new Melding('Deze Gemini-sleutel mag de AI niet gebruiken. Controleer je project in Google AI Studio.');
+    if (r.status === 503) overslaan.add(model); // model is te druk: meteen het volgende proberen
     laatsteFout = r.status === 429 ? 'De AI is even te druk. Probeer het over een minuut opnieuw.' : 'De AI heeft een storing. Probeer het later opnieuw.';
   }
   throw new Melding(laatsteFout);
