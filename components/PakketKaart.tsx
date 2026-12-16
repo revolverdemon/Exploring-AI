@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { Clock } from 'lucide-react';
 import type { Pakket } from '@/lib/pakketten';
 import { dagNaam, euro, hoofdletter } from '@/lib/tijd';
-import { Tas } from './Tas';
+import { prijsKleur, Tas } from './Tas';
 
 export function PakketKaart({ p }: { p: Pakket }) {
   const [eerste, ...meer] = p.tijden;
@@ -11,7 +11,7 @@ export function PakketKaart({ p }: { p: Pakket }) {
       <div className="relative">
         <Tas categorie={p.categorie} className="h-24" />
         <span className="absolute top-2.5 left-2.5 rounded-full bg-creme px-2.5 py-0.5 text-xs font-semibold">Nog {p.aantal}</span>
-        <span className="absolute right-3 -bottom-4 rounded-full border-3 border-white bg-rood px-3 py-1 font-kop text-lg font-bold text-white">{euro(p.prijs)}</span>
+        <span className={`absolute right-3 -bottom-4 rounded-full border-3 border-white ${prijsKleur(p.categorie)} px-3 py-1 font-kop text-lg font-bold text-white`}>{euro(p.prijs)}</span>
       </div>
       <div className="flex flex-1 flex-col p-3.5">
         <p className="pr-24 text-sm font-medium">{p.bedrijf}</p>

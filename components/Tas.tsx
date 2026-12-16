@@ -4,12 +4,15 @@ const SOORT: Record<string, [LucideIcon, string, string, string]> = {
   // icoon, achtergrond, tas, icoonkleur
   'Eten en drinken': [Utensils, 'bg-zacht', 'fill-rood', 'text-creme'],
   'Huis en keuken': [House, 'bg-diep', 'fill-goud', 'text-diep'],
-  'Bloemen en planten': [Flower2, 'bg-rood', 'fill-zacht', 'text-diep'],
+  'Bloemen en planten': [Flower2, 'bg-rood', 'fill-diep', 'text-creme'],
   'Mode': [Shirt, 'bg-goud', 'fill-diep', 'text-creme'],
   'Verzorging': [SprayCan, 'bg-zacht', 'fill-diep', 'text-zacht'],
   'Vrije tijd': [Puzzle, 'bg-diep', 'fill-rood', 'text-creme'],
   'Overig': [Gift, 'bg-goud', 'fill-rood', 'text-creme'],
 };
+
+// Het prijslabel valt weg tegen een rode achtergrond, dus daar wordt het groen.
+export const prijsKleur = (categorie: string) => ((SOORT[categorie] ?? SOORT.Overig)[1] === 'bg-rood' ? 'bg-diep' : 'bg-rood');
 
 // Een dichte verrassingstas in de kleur van de categorie.
 export function Tas({ categorie, className = '' }: { categorie: string; className?: string }) {
