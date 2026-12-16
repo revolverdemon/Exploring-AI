@@ -54,7 +54,7 @@ create table if not exists logboek (
 );
 create index if not exists logboek_per_project on logboek (project_id, tijd);
 
--- Op slot voor de openbare Supabase-API: alleen de server van deze app kan bij de gegevens.
+-- Extra slot (row level security): als de database ooit een openbare API krijgt (zoals bij Supabase), kan alleen de server erbij.
 alter table gebruikers enable row level security;
 alter table projecten enable row level security;
 alter table updates enable row level security;

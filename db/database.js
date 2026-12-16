@@ -10,7 +10,7 @@ pg.types.setTypeParser(20, Number);     // count(*) als getal
 // DATABASE_URL: op Render vult de Blueprint (render.yaml) hem zelf in. Bij Supabase: Connect > Session pooler.
 function instellingen() {
   const tekst = process.env.DATABASE_URL;
-  if (!tekst) throw new Error('DATABASE_URL ontbreekt. Zie Supabase > Connect > Session pooler.');
+  if (!tekst) throw new Error('DATABASE_URL ontbreekt. Op Render vult de Blueprint hem zelf in.');
   // Zelf uit elkaar halen, zodat leestekens in het wachtwoord geen kwaad kunnen.
   const [, user, ruw, host, port, database] =
     tekst.trim().match(/^postgres(?:ql)?:\/\/([^:]+):(.*)@([^:/@]+)(?::(\d+))?\/([^?]+)/) ?? [];

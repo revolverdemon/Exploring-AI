@@ -35,7 +35,7 @@ function pagina({ titel, inhoud, gebruiker, actief = '', verversen = false }) {
     </div>
   </header>
   <main class="binnen">${inhoud}</main>
-  <footer class="binnen voet">Gemaakt door Mounir · Exploring AI, BIM jaar 2 · AI: Google Gemini via API · Database: Supabase</footer>
+  <footer class="binnen voet">Gemaakt door Mounir · Exploring AI, BIM jaar 2 · AI: Google Gemini via API · Database: PostgreSQL</footer>
 </body>
 </html>`;
 }
