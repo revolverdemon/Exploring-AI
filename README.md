@@ -18,7 +18,7 @@ Prototype voor **BESPARK** (Exploring AI, BIM jaar 2, Inholland).
 | Onderdeel | Gekozen |
 |---|---|
 | Server | Node.js + Express |
-| Database | Supabase (PostgreSQL) |
+| Database | PostgreSQL (gratis database op Render) |
 | AI | Google Gemini API (Flash-model). Mistral als reserve |
 | Hosting | Render (publieke URL) |
 | Code geschreven met | Claude (AI) |
@@ -30,25 +30,22 @@ Prototype voor **BESPARK** (Exploring AI, BIM jaar 2, Inholland).
 3. **XSS / onveilige output:** alle tekst van gebruikers en AI wordt ontsmet voordat hij op de pagina komt. Content-Security-Policy staat alleen eigen scripts toe.
 4. **Invoercontrole:** minimale en maximale lengtes, berichten groter dan 20 kB worden geweigerd. SQL-injectie kan niet: alle queries gebruiken parameters.
 5. **Rate limiting:** maximaal 10 updates per 10 minuten per gebruiker en 5 mislukte inlogpogingen per 15 minuten.
-6. **Privacy (AVG):** namen van gebruikers gaan niet naar de AI; telefoonnummers, e-mailadressen en rekeningnummers in een update worden eerst vervangen. Supabase-tabellen staan op slot (row level security).
+6. **Privacy (AVG):** namen van gebruikers gaan niet naar de AI; telefoonnummers, e-mailadressen en rekeningnummers in een update worden eerst vervangen. De database is alleen bereikbaar met het geheime wachtwoord dat alleen de server kent.
 7. **Verantwoording:** een goedgekeurde update kan niet meer veranderen of verwijderd worden. Alles staat in het logboek.
 
-## Online zetten op Render
+## Online zetten op Render (Blueprint, ± 5 minuten)
 
-Zet deze sleutels bij **Environment**:
+1. Maak een Gemini API-sleutel: [Google AI Studio](https://aistudio.google.com/app/apikey) > **Create API key**. Kopieer hem.
+2. Ga naar [Render](https://dashboard.render.com) > **New** > **Blueprint**.
+3. Kies de repo **Exploring-AI** en de branch **bespark-projectpuls**. Render leest `render.yaml` en maakt de website én een gratis PostgreSQL-database.
+4. Vul in:
+   - `DEMO_WACHTWOORD`: verzin zelf een wachtwoord (minstens 8 tekens). Dit geldt voor de 3 demo-accounts.
+   - `GEMINI_API_KEY`: de sleutel uit stap 1.
+5. Klik op **Deploy Blueprint**. Na een paar minuten staat de site op `https://bespark-projectpuls-....onrender.com`.
 
-| Naam | Waar vind je hem? |
-|---|---|
-| `DATABASE_URL` | Supabase > **Connect** > **Session pooler** |
-| `GEMINI_API_KEY` | [Google AI Studio](https://aistudio.google.com) > **Get API key** |
-| `DEMO_WACHTWOORD` | Verzin je zelf (minstens 8 tekens). Geldt voor alle 3 de demo-accounts |
+`DATABASE_URL` vult Render zelf in. Werkt Gemini niet (bijvoorbeeld "free tier is not available")? Maak dan een gratis sleutel bij [Mistral](https://console.mistral.ai) en zet die bij **Environment** als `MISTRAL_API_KEY`: de app gebruikt Mistral dan als reserve.
 
-Niet verplicht: `GEMINI_MODEL` (vast model), `MISTRAL_API_KEY` (als je geen Gemini hebt).
-
-- **Build command:** `yarn` (of `npm install`)
-- **Start command:** `yarn start` (of `npm start`)
-
-Bij elke start maakt de app zelf de tabellen, de demo-accounts en 5 verzonnen voorbeeldprojecten aan. In de logs zie je of de AI aan staat.
+Bij elke start maakt de app zelf de tabellen, de demo-accounts en 5 verzonnen voorbeeldprojecten aan. In de logs zie je of de AI aan staat. Let op: een gratis Render-site slaapt na 15 minuten zonder bezoek; de eerste keer laden duurt dan ongeveer een minuut.
 
 ## Demo-accounts
 

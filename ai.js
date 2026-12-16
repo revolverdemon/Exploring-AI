@@ -80,7 +80,7 @@ export async function analyseer(project, updateTekst) {
   if (!welkeAI()) throw new Melding('Er is geen AI-sleutel ingesteld (GEMINI_API_KEY of MISTRAL_API_KEY).');
   const berichten = [{ rol: 'user', tekst: maakOpdracht(project, updateTekst) }];
   for (let poging = 1; poging <= 3; poging++) {
-    const { tekst, model } = process.env.GEMINI_API_KEY ? await vraagGemini(berichten) : await vraagMistral(berichten);
+    const { tekst, model } = await vraagAI(berichten);
     try {
       const schoon = tekst.trim().replace(/^```(?:json)?\s*|\s*```$/g, '');
       return { ...controleerAIAntwoord(JSON.parse(schoon)), model };
@@ -91,6 +91,18 @@ export async function analyseer(project, updateTekst) {
     }
   }
   throw new Melding('De AI gaf drie keer een antwoord dat niet aan de regels voldeed.');
+}
+
+// Eerst Gemini. Lukt dat niet en is er ook een Mistral-sleutel, dan Mistral als reserve.
+async function vraagAI(berichten) {
+  if (!process.env.GEMINI_API_KEY) return vraagMistral(berichten);
+  try {
+    return await vraagGemini(berichten);
+  } catch (e) {
+    if (!process.env.MISTRAL_API_KEY) throw e;
+    console.warn(`Gemini lukte niet (${e.message}), nu Mistral.`);
+    return vraagMistral(berichten);
+  }
 }
 
 // ---------- Gemini (Google) ----------
@@ -156,7 +168,7 @@ async function vraagGemini(berichten) {
   throw new Melding(laatsteFout);
 }
 
-// ---------- Mistral (alleen als er geen Gemini-sleutel is) ----------
+// ---------- Mistral (reserve) ----------
 async function vraagMistral(berichten) {
   const model = 'mistral-small-latest';
   let r;

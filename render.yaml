@@ -1,0 +1,26 @@
+# Render Blueprint: maakt in één keer de website en de database aan.
+# In Render: New > Blueprint > kies deze repo en de branch bespark-projectpuls.
+services:
+  - type: web
+    name: bespark-projectpuls
+    runtime: node
+    plan: free
+    branch: bespark-projectpuls
+    buildCommand: yarn
+    startCommand: yarn start
+    healthCheckPath: /gezond
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: bespark-projectpuls-db
+          property: connectionString
+      - key: DEMO_WACHTWOORD
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+
+databases:
+  - name: bespark-projectpuls-db
+    plan: free
+    databaseName: projectpuls
+    user: projectpuls

@@ -1,4 +1,4 @@
-// Verbinding met de database (Supabase, PostgreSQL) en het klaarzetten van tabellen en voorbeelddata.
+// Verbinding met de database (PostgreSQL op Render of Supabase) en het klaarzetten van tabellen en voorbeelddata.
 import { readFileSync } from 'node:fs';
 import { setTimeout as wacht } from 'node:timers/promises';
 import pg from 'pg';
@@ -7,7 +7,7 @@ import { maakHash } from '../beveiliging.js';
 pg.types.setTypeParser(1082, (v) => v); // datums als tekst: 2026-12-17
 pg.types.setTypeParser(20, Number);     // count(*) als getal
 
-// DATABASE_URL is de "Session pooler"-tekst uit Supabase > Connect.
+// DATABASE_URL: op Render vult de Blueprint (render.yaml) hem zelf in. Bij Supabase: Connect > Session pooler.
 function instellingen() {
   const tekst = process.env.DATABASE_URL;
   if (!tekst) throw new Error('DATABASE_URL ontbreekt. Zie Supabase > Connect > Session pooler.');
@@ -24,7 +24,9 @@ let pool;
 function verbinding() {
   if (!pool) {
     const i = instellingen();
-    pool = new pg.Pool({ ...i, max: 5, ssl: ['localhost', '127.0.0.1'].includes(i.host) ? false : { rejectUnauthorized: false } });
+    // Interne Render-database (host zonder punt) en localhost: zonder SSL. Anders (Supabase e.d.) met SSL.
+    const zonderSsl = ['localhost', '127.0.0.1'].includes(i.host) || !i.host.includes('.');
+    pool = new pg.Pool({ ...i, max: 5, ssl: zonderSsl ? false : { rejectUnauthorized: false } });
     pool.on('error', (e) => console.error('Database:', e.message));
   }
   return pool;
