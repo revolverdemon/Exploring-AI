@@ -16,7 +16,7 @@ export default async function PakketPagina({ params }: { params: Promise<{ id: s
       <Link href="/" className="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold underline"><ArrowLeft size={16} aria-hidden />Alle pakketten</Link>
       {!p ? <Leeg titel="Dit pakket is er niet meer" tekst="Het is uitverkocht of door de winkel weggehaald."><Link href="/" className="knop knop-fel">Andere pakketten</Link></Leeg> : (
         <div className="grid items-start gap-4 md:grid-cols-[1fr_22rem]">
-          <article className="overflow-hidden rounded-2xl border border-diep/15">
+          <article className="overflow-hidden rounded-2xl border border-diep/15 bg-white">
             <Tas categorie={p.categorie} className="h-36" />
             <div className="p-4">
               <p className="font-medium">{p.bedrijf} ({p.categorie})</p>

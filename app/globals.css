@@ -2,37 +2,40 @@
 @import '@fontsource-variable/bricolage-grotesque';
 @import '@fontsource-variable/figtree';
 
-/* Drie kleuren oranje: fel voor actie, diep voor tekst, zacht voor vlakken. */
+/* Kerstpalet: rood voor actie, dennengroen voor tekst en donkere vlakken, roze voor zachte vlakken, goud als accent, crème als achtergrond. */
 @theme {
-  --color-oranje: #ff7a1a;
-  --color-diep: #4a1a04;
-  --color-zacht: #ffe8d3;
-  --color-fout: #b3200e;
+  --color-rood: #bd4330;
+  --color-diep: #2c5831;
+  --color-zacht: #e8bab9;
+  --color-goud: #c99a45;
+  --color-creme: #f4ece0;
+  --color-fout: #9e2416;
   --font-sans: 'Figtree Variable', system-ui, sans-serif;
   --font-kop: 'Bricolage Grotesque Variable', 'Figtree Variable', system-ui, sans-serif;
 }
 
 @layer base {
-  body { @apply bg-white text-diep antialiased; }
+  body { @apply bg-creme text-diep antialiased; }
   h1, h2, h3 { @apply font-kop font-bold leading-tight tracking-tight; }
   h1 { @apply text-3xl; }
   h2 { @apply text-xl; }
   button, [type='submit'], select, summary, label:has(input) { cursor: pointer; }
   :focus-visible { outline: 3px solid var(--color-diep); outline-offset: 2px; }
-  ::placeholder { color: #4a1a0499; }
+  ::placeholder { color: #2c583199; }
+  .donker :focus-visible { outline-color: var(--color-creme); }
 }
 
 @layer components {
   .knop { @apply inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-50; & svg { @apply shrink-0; } }
-  .knop-fel { @apply bg-oranje hover:bg-[#ff9245]; }
-  .knop-zacht { @apply bg-zacht hover:bg-[#ffd9b8]; }
-  .knop-diep { @apply bg-diep text-white hover:bg-[#6b2a0c]; }
+  .knop-fel { @apply bg-rood text-white hover:bg-[#a33826]; }
+  .knop-zacht { @apply bg-zacht hover:bg-[#dfa6a5]; }
+  .knop-diep { @apply bg-diep text-creme hover:bg-[#234628]; }
   .knop-klein { @apply h-9 px-4 text-sm; }
-  .knop-rond { @apply inline-grid size-9 shrink-0 place-items-center rounded-full bg-zacht font-bold hover:bg-[#ffd9b8] disabled:cursor-not-allowed disabled:opacity-40; }
+  .knop-rond { @apply inline-grid size-9 shrink-0 place-items-center rounded-full bg-zacht font-bold hover:bg-[#dfa6a5] disabled:cursor-not-allowed disabled:opacity-40; }
   .veld { @apply h-11 w-full rounded-xl border border-diep/30 bg-white px-3; }
   textarea.veld { @apply h-auto py-2; }
   .label { @apply mb-1 block text-sm font-semibold; }
-  .vlak { @apply rounded-2xl border border-diep/15 p-4; }
+  .vlak { @apply rounded-2xl border border-diep/15 bg-white p-4; }
   .keuze { @apply inline-flex h-9 items-center rounded-full border border-diep/25 px-3.5 text-sm font-medium has-checked:border-diep has-checked:bg-diep has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-diep; }
 }
 

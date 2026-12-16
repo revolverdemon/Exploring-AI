@@ -85,7 +85,7 @@ export default async function Winkel({ searchParams }: { searchParams: Promise<{
                     <li key={p.id} className="vlak">
                       <div className="flex items-start justify-between gap-3">
                         <p className="font-semibold">{p.titel}</p>
-                        <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap ${stand === 'Online' ? 'bg-oranje' : 'bg-diep text-white'}`}>{stand}</span>
+                        <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap ${stand === 'Online' ? 'bg-diep text-creme' : 'bg-rood text-white'}`}>{stand}</span>
                       </div>
                       <p className="text-sm">{euro(p.prijs)}, nog {p.aantal} beschikbaar{p.houdbaar_tot && `, houdbaar t/m ${dagNaam(p.houdbaar_tot)}`}</p>
                       <p className="text-sm">Geheime inhoud: {lijst(p.inhoud)}</p>

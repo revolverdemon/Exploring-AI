@@ -90,7 +90,7 @@ export function PakketMaker({ bedrijf, categorie, altijdEten, vanaf }: { bedrijf
   return (
     <div className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
-        <section className="overflow-hidden rounded-2xl border border-diep/15">
+        <section className="overflow-hidden rounded-2xl border border-diep/15 bg-white">
           <Tas categorie={categorie} className="h-28" />
           <div className="p-4">
             <p className="text-sm font-medium">Zo ziet de klant het, bij {bedrijf}</p>

@@ -2,13 +2,13 @@ import { Flower2, Gift, House, Puzzle, Shirt, SprayCan, Utensils, type LucideIco
 
 const SOORT: Record<string, [LucideIcon, string, string, string]> = {
   // icoon, achtergrond, tas, icoonkleur
-  'Eten en drinken': [Utensils, 'bg-zacht', 'fill-oranje', 'text-diep'],
-  'Huis en keuken': [House, 'bg-diep', 'fill-oranje', 'text-diep'],
-  'Bloemen en planten': [Flower2, 'bg-oranje', 'fill-diep', 'text-zacht'],
-  'Mode': [Shirt, 'bg-diep', 'fill-zacht', 'text-diep'],
+  'Eten en drinken': [Utensils, 'bg-zacht', 'fill-rood', 'text-creme'],
+  'Huis en keuken': [House, 'bg-diep', 'fill-goud', 'text-diep'],
+  'Bloemen en planten': [Flower2, 'bg-rood', 'fill-zacht', 'text-diep'],
+  'Mode': [Shirt, 'bg-goud', 'fill-diep', 'text-creme'],
   'Verzorging': [SprayCan, 'bg-zacht', 'fill-diep', 'text-zacht'],
-  'Vrije tijd': [Puzzle, 'bg-oranje', 'fill-zacht', 'text-diep'],
-  'Overig': [Gift, 'bg-zacht', 'fill-oranje', 'text-diep'],
+  'Vrije tijd': [Puzzle, 'bg-diep', 'fill-rood', 'text-creme'],
+  'Overig': [Gift, 'bg-goud', 'fill-rood', 'text-creme'],
 };
 
 // Een dichte verrassingstas in de kleur van de categorie.

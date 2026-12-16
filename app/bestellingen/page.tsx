@@ -21,7 +21,7 @@ export default async function Bestellingen({ searchParams }: { searchParams: Pro
         <ul className="space-y-2.5">
           {actueel.map((o) => (
             <li key={o.nummer}>
-              <Link href={`/bestellingen/${o.nummer}`} className="flex items-center gap-3 overflow-hidden rounded-2xl border border-diep/15 pr-3 hover:border-diep/50">
+              <Link href={`/bestellingen/${o.nummer}`} className="flex items-center gap-3 overflow-hidden rounded-2xl border border-diep/15 bg-white pr-3 hover:border-diep/50">
                 <Tas categorie={o.categorie} className="h-24 w-24 shrink-0" />
                 <span className="min-w-0 flex-1 py-2">
                   <span className="block font-kop text-lg leading-tight font-bold">{o.aantal}× {o.titel}</span>

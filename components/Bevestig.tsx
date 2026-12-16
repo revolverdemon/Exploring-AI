@@ -11,7 +11,7 @@ export function Bevestig({ actie, knop, stijl, vraag, uitleg, ja }: {
   return (
     <>
       <button type="button" className={stijl} onClick={() => venster.current?.showModal()}>{knop}</button>
-      <dialog ref={venster} aria-labelledby={titel} className="m-auto w-[min(24rem,calc(100%-2rem))] rounded-2xl p-5 text-left text-diep backdrop:bg-diep/60">
+      <dialog ref={venster} aria-labelledby={titel} className="m-auto w-[min(24rem,calc(100%-2rem))] rounded-2xl bg-creme p-5 text-left text-diep backdrop:bg-diep/60">
         <h2 id={titel}>{vraag}</h2>
         <p className="mt-1.5 text-sm">{uitleg}</p>
         <form action={async () => { await actie(); venster.current?.close(); }} className="mt-4 grid grid-cols-2 gap-2">

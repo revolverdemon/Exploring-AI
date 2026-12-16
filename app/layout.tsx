@@ -9,14 +9,14 @@ export const metadata: Metadata = {
   title: { default: SITE_NAAM, template: `%s | ${SITE_NAAM}` },
   description: 'Reserveer een verrassingspakket van overgebleven voorraad bij winkels in jouw stad.',
 };
-export const viewport: Viewport = { themeColor: '#ff7a1a' };
+export const viewport: Viewport = { themeColor: '#2c5831' };
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const account = await haalAccount();
   return (
     <html lang="nl">
       <body className="pb-18 sm:pb-0">
-        <header className="bg-oranje">
+        <header className="donker bg-diep text-creme">
           <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
             <Link href="/" className="font-kop text-xl font-extrabold tracking-tight">{SITE_NAAM}</Link>
             <Navigatie soort={account?.soort ?? null} />

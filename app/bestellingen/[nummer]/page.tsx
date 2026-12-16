@@ -20,7 +20,7 @@ export default async function BestellingPagina({ params }: { params: Promise<{ n
       <Link href="/bestellingen" className="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold underline"><ArrowLeft size={16} aria-hidden />Mijn bestellingen</Link>
       <h1 className="mb-3">{o.titel}</h1>
       {o.opgehaald_op ? <p className="rounded-2xl bg-zacht p-4 font-semibold">Opgehaald op {tijdstip(o.opgehaald_op)}</p> : (
-        <section className="rounded-2xl bg-oranje p-4 text-center">
+        <section className="rounded-2xl bg-zacht p-4 text-center">
           <p className="font-medium">Laat deze code zien bij {o.bedrijf}</p>
           <p className="my-1 font-kop text-[clamp(3rem,16vw,5.5rem)] leading-none font-extrabold tracking-wider">{o.ophaalcode}</p>
           {o.voorbij && <p className="mb-1 text-sm font-semibold">De ophaaltijd is voorbij. Vraag de winkel of het nog kan.</p>}
