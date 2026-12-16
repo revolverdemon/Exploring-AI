@@ -90,6 +90,15 @@ create or replace function volgende_datum(dag int, eindtijd time) returns date l
   from (select now() at time zone 'Europe/Amsterdam' as n) t
 $$;
 
+-- Wanneer een bedrijf de AI gebruikte. Nodig voor de limiet op het aantal AI-aanvragen.
+create table if not exists ai_verzoeken (
+  id bigint generated always as identity primary key,
+  bedrijf_id int not null references bedrijven on delete cascade,
+  tijd timestamptz not null default now()
+);
+create index if not exists ai_verzoeken_per_bedrijf on ai_verzoeken (bedrijf_id, tijd);
+alter table ai_verzoeken enable row level security;
+
 -- Elk tijdslot op zijn eerstvolgende datum, met het aantal plekken dat nog vrij is.
 create or replace view vrije_tijdsloten with (security_invoker = true) as
   select s.id, s.bedrijf_id, s.dag, d.datum, s.max_bestellingen,

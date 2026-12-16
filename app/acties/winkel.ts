@@ -6,6 +6,7 @@ import { ALTIJD_ETEN } from '@/lib/constanten';
 import { controleerEten, controleerInhoud, controleerPrijs, controleerTekst, controleerVoorraad, kiesTaal, schoneVertalingen, type Invoer, type Product, type Voorbeeld } from '@/lib/controle';
 import { vraag } from '@/lib/db';
 import { Melding, metMelding, type Status } from '@/lib/melding';
+import { telAIVerzoek } from '@/lib/limiet';
 import { eisBedrijf } from '@/lib/sessie';
 
 // Elke actie controleert wie er is ingelogd en werkt alleen met pakketten en tijdsloten van dat bedrijf.
@@ -16,6 +17,8 @@ export async function maakVoorbeeld(invoer: Invoer, vorigeTitel?: string): Promi
   const { fout } = await metMelding(async () => {
     controleerPrijs(invoer.prijs);
     controleerEten(invoer.isEten || ALTIJD_ETEN.includes(bedrijf.categorie), invoer.allergenen, invoer.houdbaarTot);
+    controleerVoorraad(invoer.producten, invoer.aantal); // ook de productnamen, vóór er iets naar de AI gaat
+    await telAIVerzoek(bedrijf.id);
     voorbeeld = await maakPakketMetAI(bedrijf, invoer, vorigeTitel);
   });
   return { fout, voorbeeld };

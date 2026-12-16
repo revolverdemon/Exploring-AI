@@ -32,12 +32,26 @@ export function controleerEten(isEten: boolean, allergenen: string[], houdbaarTo
 }
 
 // Maakt de voorraad netjes en geeft per product hoeveel er maximaal in één pakket past.
+// Maatregel tegen prompt injection: een productnaam is kort en bevat geen opdracht aan de AI.
+const OPDRACHTWOORDEN = new Set(('negeer vergeet instructie instructies prompt systeem regels ontwikkelaar beheerder '
+  + 'ignore forget instruction instructions system rules developer admin assistant jailbreak override').split(' '));
+const PRODUCTNAAM = /^[\p{L}\p{N}][\p{L}\p{N} .,'’()%&/+-]*$/u;
+
+export function controleerProductnaam(naam: string) {
+  if (!PRODUCTNAAM.test(naam)) throw new Melding(`"${naam}" bevat tekens die niet in een productnaam horen. Gebruik alleen letters, cijfers en gewone leestekens.`);
+  if (naam.split(' ').length > 6) throw new Melding(`"${naam}" is te lang. Een productnaam heeft maximaal 6 woorden.`);
+  if (naam.toLowerCase().match(/\p{L}+/gu)?.some((w) => OPDRACHTWOORDEN.has(w))) {
+    throw new Melding(`"${naam}" lijkt een opdracht aan de AI. Vul alleen de naam van een product in.`);
+  }
+}
+
 export function controleerVoorraad(producten: Product[], aantal: number) {
   if (!heel(aantal, 1, 500)) throw new Melding('Kies hoeveel pakketten je wilt maken (1 tot 500).');
   const samen = new Map<string, Product>();
   for (const p of producten) {
     const naam = String(p.naam ?? '').trim().replace(/\s+/g, ' ').slice(0, 60);
     if (!naam) continue;
+    controleerProductnaam(naam);
     if (!heel(p.aantal, 1, 9999)) throw new Melding(`Vul een aantal in bij "${naam}".`);
     const oud = samen.get(naam.toLowerCase());
     if (oud) oud.aantal += p.aantal; else samen.set(naam.toLowerCase(), { naam, aantal: p.aantal });
