@@ -55,6 +55,18 @@ app.post('/inloggen', async (req, res) => {
   res.redirect(303, startpagina(g));
 });
 
+// Demo-knoppen: met één klik inloggen als demo-account (alleen verzonnen data). Uit te zetten met DEMO_KNOPPEN=uit.
+const DEMO_ACCOUNTS = { sanne: 'sanne@bespark.example', youssef: 'youssef@bespark.example', mt: 'mt@bespark.example' };
+app.post('/demo/:wie', async (req, res) => {
+  const email = DEMO_ACCOUNTS[req.params.wie];
+  if (process.env.DEMO_KNOPPEN === 'uit' || !email) return stuur(res, paginas.inloggen({ fout: 'Deze demo-knop bestaat niet.' }), 404);
+  const [g] = await vraag('select id, naam, rol from gebruikers where email = $1', [email]);
+  if (!g) return stuur(res, paginas.inloggen({ fout: 'Dit demo-account bestaat niet.' }), 404);
+  zetInlog(res, g);
+  await log(g.naam, 'Ingelogd met demo-knop');
+  res.redirect(303, startpagina(g));
+});
+
 app.post('/uitloggen', (req, res) => {
   res.clearCookie('sessie', { path: '/' });
   stuur(res, paginas.inloggen({ melding: 'Je bent uitgelogd.' }));

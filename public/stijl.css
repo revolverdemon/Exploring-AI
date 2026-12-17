@@ -166,3 +166,9 @@ code { background: var(--achter); padding: .05rem .3rem; border-radius: 4px; }
 .badge.b-onbekend { background: #eef1f4; color: var(--zacht); }
 @media (max-width: 860px) { .rij3 { grid-template-columns: 1fr; } }
 .uitzondering .titelrij, .projectkaart .titelrij { margin-bottom: .25rem; flex-wrap: nowrap; align-items: flex-start; }
+
+/* Demo-knoppen op de inlogpagina */
+.demo-blok { margin-top: 1.25rem; }
+.demo-blok h2 { margin-top: 0; }
+.demo-optie { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem; margin-top: .85rem; }
+.demo-optie .knop { width: 100%; }

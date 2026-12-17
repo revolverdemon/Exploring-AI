@@ -54,7 +54,7 @@ export function start() {
         <p class="bovenkop">Van projectinformatie naar stuurinformatie</p>
         <h1>Eén actueel beeld van alle projecten, zonder extra rapportagewerk.</h1>
         <p class="intro">Projectmanagers schrijven hun wekelijkse update in gewone taal. AI maakt daar stuurinformatie van. Het management ziet direct welke projecten aandacht nodig hebben.</p>
-        <p><a class="knop" href="/inloggen">Inloggen</a></p>
+        <p><a class="knop" href="/inloggen">Inloggen of demo bekijken</a></p>
       </div>
       <div class="kaart uitleg">
         <h2>Zo werkt het</h2>
@@ -85,6 +85,23 @@ export function privacy() {
     </article>` });
 }
 
+// Snel inloggen voor de docent, zonder wachtwoord te typen.
+function demoKnoppen() {
+  if (process.env.DEMO_KNOPPEN === 'uit') return '';
+  const knop = (wie, tekst, uitleg) => html`
+    <form method="post" action="/demo/${wie}" class="demo-optie">
+      <button class="knop">${tekst}</button><span class="klein">${uitleg}</span>
+    </form>`;
+  return html`
+    <section class="kaart smal demo-blok">
+      <h2>Snel de demo bekijken</h2>
+      <p class="klein">Log met één klik in met een demo-account. Alle projecten en updates zijn verzonnen.</p>
+      ${knop('sanne', 'Demo: projectmanager Sanne', 'updates schrijven, AI-voorstel controleren en goedkeuren')}
+      ${knop('mt', 'Demo: management (MT)', 'portfolio-dashboard met de uitzonderingen bovenaan')}
+      ${knop('youssef', 'Demo: projectmanager Youssef', 'tweede projectmanager, met andere projecten')}
+    </section>`;
+}
+
 export function inloggen({ fout, email = '', melding: tekst } = {}) {
   return pagina({ titel: 'Inloggen', actief: '/inloggen', inhoud: html`
     <form class="kaart smal formulier" method="post" action="/inloggen">
@@ -94,7 +111,8 @@ export function inloggen({ fout, email = '', melding: tekst } = {}) {
       <label>Wachtwoord <input name="wachtwoord" type="password" autocomplete="current-password" required></label>
       <button class="knop">Inloggen</button>
       <p class="klein">Demo-accounts: sanne@bespark.example en youssef@bespark.example (projectmanagers), mt@bespark.example (management). Het wachtwoord staat in het portfolio. Na 5 mislukte pogingen moet je 15 minuten wachten.</p>
-    </form>` });
+    </form>
+    ${demoKnoppen()}` });
 }
 
 // ---------- Projectmanager ----------
