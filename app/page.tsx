@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { DemoKnoppen } from '@/components/DemoKnoppen';
 import { Leeg } from '@/components/Leeg';
 import { PakketKaart } from '@/components/PakketKaart';
 import { StadKiezer } from '@/components/StadKiezer';
@@ -23,6 +24,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
         </div>
       </div>
       <div className="mx-auto max-w-6xl px-4 py-4">
+        {!account && <div className="mb-4"><DemoKnoppen /></div>}
         <nav aria-label="Filter op categorie" className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-3 [scrollbar-width:none] lg:gap-1">
           {[undefined, ...CATEGORIEEN].map((c) => (
             <Link key={c ?? 'alles'} href={c ? `/?categorie=${encodeURIComponent(c)}` : '/'} scroll={false} aria-current={c === categorie ? 'true' : undefined}

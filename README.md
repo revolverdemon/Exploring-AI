@@ -45,3 +45,7 @@ Bestaan alleen als `DEMO_WACHTWOORD` is ingevuld. Dat is voor al deze accounts h
 | `components/` | Onderdelen van pagina's, zoals kaarten en formulieren |
 | `lib/` | Regels, AI-bot (`ai.ts`), inloggen en database |
 | `db/` | Tabellen (`tabellen.sql`) en voorbeelddata |
+
+## Voor de docent
+
+Op de homepagina en de inlogpagina staan twee knoppen: **Als klant** en **Als bedrijf** (Bakkerij Zonnekorrel). Daarmee kom je binnen zonder in te loggen. Het wachtwoord van deze voorbeeldaccounts kent alleen de server.
