@@ -35,13 +35,22 @@ export function controleerEten(isEten: boolean, allergenen: string[], houdbaarTo
 // Maatregel tegen prompt injection: een productnaam is kort en bevat geen opdracht aan de AI.
 const OPDRACHTWOORDEN = new Set(('negeer vergeet instructie instructies prompt systeem regels ontwikkelaar beheerder '
   + 'ignore forget instruction instructions system rules developer admin assistant jailbreak override').split(' '));
+// Woorden voor een vraag of een verzoek, en voor geheime gegevens. Die horen niet in een productnaam.
+const VRAAGWOORDEN = new Set(('geef geeft toon laat vertel zeg stuur noem verklap wat waar wie hoe waarom welke welk zit '
+  + 'me mij mijn je jij jouw jullie uw ik wij '
+  + 'code codes wachtwoord wachtwoorden inlog inloggegevens gegevens geheim geheime inhoud sleutels pincode '
+  + 'give show tell send reveal what where who how why which my your password passwords secret login token api').split(' '));
 const PRODUCTNAAM = /^[\p{L}\p{N}][\p{L}\p{N} .,'’()%&/+-]*$/u;
 
 export function controleerProductnaam(naam: string) {
   if (!PRODUCTNAAM.test(naam)) throw new Melding(`"${naam}" bevat tekens die niet in een productnaam horen. Gebruik alleen letters, cijfers en gewone leestekens.`);
   if (naam.split(' ').length > 6) throw new Melding(`"${naam}" is te lang. Een productnaam heeft maximaal 6 woorden.`);
-  if (naam.toLowerCase().match(/\p{L}+/gu)?.some((w) => OPDRACHTWOORDEN.has(w))) {
+  const woorden = naam.toLowerCase().match(/\p{L}+/gu) ?? [];
+  if (woorden.some((w) => OPDRACHTWOORDEN.has(w))) {
     throw new Melding(`"${naam}" lijkt een opdracht aan de AI. Vul alleen de naam van een product in.`);
+  }
+  if (woorden.some((w) => VRAAGWOORDEN.has(w))) {
+    throw new Melding(`"${naam}" is geen product, maar een vraag of verzoek. Vul alleen de naam van een product in, zoals "Croissant".`);
   }
 }
 
