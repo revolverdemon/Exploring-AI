@@ -16,8 +16,8 @@ function pagina({ titel, inhoud, gebruiker, actief = '', verversen = false }) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   ${verversen ? html`<meta http-equiv="refresh" content="4">` : ''}
   <title>${titel} · BESPARK Projectpuls</title>
-  <link rel="icon" href="/icoon.svg?v=4">
-  <link rel="stylesheet" href="/stijl.css?v=4">
+  <link rel="icon" href="/icoon.svg?v=5">
+  <link rel="stylesheet" href="/stijl.css?v=5">
   <script src="/app.js" defer></script>
 </head>
 <body>
