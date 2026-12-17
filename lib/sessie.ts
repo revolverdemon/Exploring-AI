@@ -15,12 +15,18 @@ export const haalAccount = cache(async (): Promise<Account | null> => {
   // Eerst de cookies lezen: zo maakt Next.js deze pagina's altijd per bezoeker, nooit vooraf.
   const ingelogd = (await cookies()).getAll().some((c) => c.name.startsWith('sb-'));
   if (!ingelogd || !heeftSleutel()) return null;
-  const { data: { user } } = await (await supabase()).auth.getUser();
-  if (!user) return null;
-  const [bedrijf] = await vraag<Bedrijf>('select id, naam, uitleg, stad, adres, categorie from bedrijven where eigenaar = $1', [user.id]);
-  if (bedrijf) return { soort: 'bedrijf', id: user.id, bedrijf };
-  const [gebruiker] = await vraag<{ naam: string; stad: string }>('select naam, stad from gebruikers where id = $1', [user.id]);
-  return gebruiker ? { soort: 'gebruiker', id: user.id, ...gebruiker } : null;
+  // getClaims controleert de inlogcode op de server zelf, zonder steeds Supabase te vragen.
+  const { data } = await (await supabase()).auth.getClaims();
+  const id = data?.claims?.sub;
+  if (!id) return null;
+  // Eén vraag aan de database: is dit een bedrijf of een gebruiker?
+  const [r] = await vraag<Bedrijf & { gnaam: string | null; gstad: string | null; bid: number | null }>(
+    `select b.id as bid, b.naam, b.uitleg, b.stad, b.adres, b.categorie, g.naam as gnaam, g.stad as gstad
+     from (select $1::uuid as uid) x
+     left join bedrijven b on b.eigenaar = x.uid
+     left join gebruikers g on g.id = x.uid`, [id]);
+  if (r?.bid != null) return { soort: 'bedrijf', id, bedrijf: { id: r.bid, naam: r.naam, uitleg: r.uitleg, stad: r.stad, adres: r.adres, categorie: r.categorie } };
+  return r?.gnaam != null ? { soort: 'gebruiker', id, naam: r.gnaam, stad: r.gstad! } : null;
 });
 
 export async function eisGebruiker(terug: string): Promise<Gebruiker> {

@@ -21,7 +21,8 @@ export function instellingen() {
 
 export function maakPool() {
   const i = instellingen();
-  const pool = new pg.Pool({ ...i, max: 5, ssl: i.host === 'localhost' ? false : { rejectUnauthorized: false } });
+  // Verbindingen 5 minuten openhouden: een nieuwe verbinding met Supabase opzetten kost elke keer tijd.
+  const pool = new pg.Pool({ ...i, max: 5, idleTimeoutMillis: 300_000, keepAlive: true, ssl: i.host === 'localhost' ? false : { rejectUnauthorized: false } });
   pool.on('error', (e) => console.error('Database:', e.message));
   return pool;
 }
